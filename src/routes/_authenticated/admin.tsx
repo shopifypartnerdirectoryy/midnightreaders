@@ -30,7 +30,7 @@ function Admin() {
   const [reviewReportError, setReviewReportError] = useState("");
 
   async function load() {
-    const [a, b, c, d, e, m, en, applicationsResult] = await Promise.all([
+    const [a, b, c, d, e, m, en, applicationsResult, reportsResult] = await Promise.all([
       supabase.from("book_submissions").select("*").order("created_at", { ascending: false }),
       supabase.from("books").select("*").order("created_at", { ascending: false }),
       supabase.from("spikes").select("*").order("created_at", { ascending: false }),
