@@ -43,8 +43,11 @@ function Admin() {
       supabase.from("challenge_enrollments").select("user_id", { count: "exact", head: true }),
       supabase.from("community_applications").select("*").order("created_at", { ascending: false }),
       supabase.from("book_review_reports").select("*").order("created_at", { ascending: false }),
-      supabase.from("community_application_events").select("*").order("created_at", { ascending: true }),
     ]);
+    const applicationIds = (applicationsResult.data ?? []).map((application) => application.id);
+    const eventsResult = applicationIds.length
+      ? await supabase.from("community_application_events").select("*").in("application_id", applicationIds).order("created_at", { ascending: true })
+      : { data: [], error: null };
     setSubs(a.data ?? []); setBooks(b.data ?? []); setSpikes(c.data ?? []); setAwards(d.data ?? []); setInq(e.data ?? []);
     setApplications(applicationsResult.data ?? []);
     setCounts({ members: m.count ?? 0, enrolled: en.count ?? 0 });
