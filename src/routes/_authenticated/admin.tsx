@@ -15,6 +15,7 @@ type ReviewReportEntry = Tables<"book_review_reports"> & {
   review: Tables<"book_reviews"> | null;
   bookTitle: string | null;
 };
+type ApplicationHistoryEntry = Tables<"community_application_events"> & { actorLabel: string };
 
 function Admin() {
   const { isAdmin, ready } = useAuth();
@@ -28,9 +29,11 @@ function Admin() {
   const [counts, setCounts] = useState({ members: 0, enrolled: 0 });
   const [reviewReports, setReviewReports] = useState<ReviewReportEntry[]>([]);
   const [reviewReportError, setReviewReportError] = useState("");
+  const [historyByApplication, setHistoryByApplication] = useState<Record<string, ApplicationHistoryEntry[]>>({});
+  const [historyError, setHistoryError] = useState("");
 
   async function load() {
-    const [a, b, c, d, e, m, en, applicationsResult, reportsResult] = await Promise.all([
+    const [a, b, c, d, e, m, en, applicationsResult, reportsResult, eventsResult] = await Promise.all([
       supabase.from("book_submissions").select("*").order("created_at", { ascending: false }),
       supabase.from("books").select("*").order("created_at", { ascending: false }),
       supabase.from("spikes").select("*").order("created_at", { ascending: false }),
@@ -40,10 +43,32 @@ function Admin() {
       supabase.from("challenge_enrollments").select("user_id", { count: "exact", head: true }),
       supabase.from("community_applications").select("*").order("created_at", { ascending: false }),
       supabase.from("book_review_reports").select("*").order("created_at", { ascending: false }),
+      supabase.from("community_application_events").select("*").order("created_at", { ascending: true }),
     ]);
     setSubs(a.data ?? []); setBooks(b.data ?? []); setSpikes(c.data ?? []); setAwards(d.data ?? []); setInq(e.data ?? []);
     setApplications(applicationsResult.data ?? []);
     setCounts({ members: m.count ?? 0, enrolled: en.count ?? 0 });
+    if (eventsResult.error) {
+      setHistoryError("Membership review history could not be loaded. Check the event-table migration and admin read policy.");
+      setHistoryByApplication({});
+    } else {
+      setHistoryError("");
+      const events = eventsResult.data ?? [];
+      const actorIds = [...new Set(events.map((event) => event.actor_user_id).filter((id): id is string => Boolean(id)))];
+      const actorsResult = actorIds.length
+        ? await supabase.from("profiles").select("id,display_name").in("id", actorIds)
+        : { data: [], error: null };
+      const actorNames = Object.fromEntries((actorsResult.data ?? []).map((profile) => [profile.id, profile.display_name || "Admin"]));
+      const grouped: Record<string, ApplicationHistoryEntry[]> = {};
+      for (const event of events) {
+        (grouped[event.application_id] ??= []).push({
+          ...event,
+          actorLabel: event.actor_user_id ? actorNames[event.actor_user_id] ?? "Admin" : "System",
+        });
+      }
+      setHistoryByApplication(grouped);
+      if (actorsResult.error) setHistoryError("History loaded, but some reviewer names could not be resolved.");
+    }
     if (reportsResult.error) {
       setReviewReportError("Review reports could not be loaded. Check admin access and the applied database migration.");
       setReviewReports([]);
@@ -142,6 +167,20 @@ function Admin() {
                     {application.member_id && <p className="mt-2 text-sm">Assigned ID: <span className="font-mono font-semibold text-gold">{application.member_id}</span></p>}
                     {application.message && <p className="mt-3 max-w-2xl text-sm text-muted-foreground">{application.message}</p>}
                     {application.admin_note && <p className="mt-2 text-sm text-muted-foreground">Admin note: {application.admin_note}</p>}
+                    <details className="mt-4 rounded-xl border border-border/60 p-3">
+                      <summary className="cursor-pointer text-sm font-semibold">Review history ({historyByApplication[application.id]?.length ?? 0})</summary>
+                      {historyError && <p role="alert" className="mt-3 text-sm text-destructive">{historyError}</p>}
+                      {!historyError && !(historyByApplication[application.id]?.length) && <p className="mt-3 text-sm text-muted-foreground">No recorded review events for this application.</p>}
+                      <ol className="mt-3 grid gap-3">
+                        {(historyByApplication[application.id] ?? []).map((event) => (
+                          <li key={event.id} className="border-l-2 border-border pl-3">
+                            <p className="text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString()} · {event.actorLabel}</p>
+                            <p className="mt-1 text-sm font-semibold">{event.previous_status ? `${event.previous_status} → ${event.new_status}` : event.new_status}</p>
+                            {event.note && <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{event.note}</p>}
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {application.payment_proof_path && <button onClick={() => void viewPaymentProof(application.payment_proof_path!)} className="btn-glass !py-2">View receipt</button>}
