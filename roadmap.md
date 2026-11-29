@@ -20,5 +20,5 @@
 - [x] Add member ratings, written reviews, helpful marks, and review reports (admin review queue added; live RLS and migration verification pending)
 - [ ] Publish authentic Top 10 Books and Top 10 Authors challenge rankings
 - [ ] Complete author profiles and author-controlled submission management
-- [ ] Extend membership review details, history, and approval controls
+- [x] Extend membership review details, history, and approval controls (admin timeline wired to existing event records; live RLS verification pending)
 - [ ] Add manageable BOTM schedules, challenge milestones, and events
