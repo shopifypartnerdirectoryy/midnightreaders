@@ -33,6 +33,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Tables } from "@/integrations/supabase/types";
 import { CommunityBookshelf } from "@/components/community-bookshelf";
+import { NOVEMBER_POLL_KEY, isNovemberPollOpen } from "@/lib/community-poll";
 
 export const Route = createFileRoute("/community")({
   head: () => ({
@@ -76,15 +77,34 @@ function Community() {
   const [discussions, setDiscussions] = useState<Discussion[]>(editorialDiscussions);
   const [vote, setVote] = useState<string | null>(null);
   const [pollCounts, setPollCounts] = useState<Record<string, number>>({});
+  const [pollCountsError, setPollCountsError] = useState(false);
+  const [memberCount, setMemberCount] = useState<number | null>(null);
+  const [memberCountUnavailable, setMemberCountUnavailable] = useState(false);
   const [buddyRequested, setBuddyRequested] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
 
   async function loadPollCounts() {
-    const { data } = await supabase.rpc("community_poll_counts", { _poll_key: "november-2026" });
+    const { data, error } = await supabase.rpc("community_poll_counts", { _poll_key: NOVEMBER_POLL_KEY });
+    if (error) { setPollCountsError(true); return; }
+    setPollCountsError(false);
     setPollCounts(Object.fromEntries((data ?? []).map((row) => [row.choice, Number(row.vote_count)])));
   }
 
   useEffect(() => { void loadPollCounts(); }, []);
+
+  useEffect(() => {
+    let active = true;
+    supabase.rpc("member_count").then(({ data, error }) => {
+      if (!active) return;
+      const count = Number(data);
+      if (error || data == null || !Number.isFinite(count) || count < 0) {
+        setMemberCountUnavailable(true);
+        return;
+      }
+      setMemberCount(count);
+    }).catch(() => { if (active) setMemberCountUnavailable(true); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -118,9 +138,10 @@ function Community() {
   }
 
   async function castVote(choice: string) {
+    if (!isNovemberPollOpen()) { setNotice("The November poll is closed."); return; }
     if (!user || !joined) { setNotice("Join the group to vote in community polls."); return; }
     const { error } = await supabase.from("community_poll_votes").upsert(
-      { user_id: user.id, poll_key: "november-2026", choice },
+      { user_id: user.id, poll_key: NOVEMBER_POLL_KEY, choice },
       { onConflict: "user_id,poll_key" },
     );
     if (!error) { setVote(choice); setNotice("Your November vote is in."); void loadPollCounts(); }
@@ -146,8 +167,8 @@ function Community() {
               <div>
                 <div className="mb-4 flex flex-wrap gap-2">
                   <span className="community-chip"><Users /> Public Group</span>
-                  <span className="community-chip"><Circle className="fill-community-mint text-community-mint" /> 10,000+ Members</span>
-                  <span className="community-chip community-chip-gold"><BookOpen /> Active BOTM</span>
+                  <span className="community-chip" aria-live="polite"><Circle className="fill-community-mint text-community-mint" /> {memberCount === null ? (memberCountUnavailable ? "Member count unavailable" : "Loading members…") : `${memberCount.toLocaleString()} members`}</span>
+                  <span className="community-chip community-chip-gold"><BookOpen /> October BOTM archive</span>
                   {memberId && <span className="community-chip community-chip-gold"><ShieldCheck /> {memberId}</span>}
                 </div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-community-gold">Midnight Readers Club Community</p>
@@ -192,7 +213,7 @@ function Community() {
           </TabsContent>
 
           <TabsContent value="discussions" className="mt-8"><DiscussionFeed category={category} setCategory={setCategory} discussions={visibleDiscussions} joined={joined} onCreated={(discussion) => setDiscussions((items) => [discussion, ...items])} expanded /></TabsContent>
-          <TabsContent value="botm-and-polls" className="mt-8"><BotmAndPolls vote={vote} onVote={castVote} /></TabsContent>
+          <TabsContent value="botm-and-polls" className="mt-8"><BotmAndPolls vote={vote} onVote={castVote} pollCounts={pollCounts} pollCountsError={pollCountsError} pollOpen={isNovemberPollOpen()} /></TabsContent>
           <TabsContent value="buddy-reads" className="mt-8"><BuddyMatchmaker requests={buddyRequested} joined={joined} onRequest={requestBuddy} expanded /></TabsContent>
           <TabsContent value="members" className="mt-8"><MembersDirectory /></TabsContent>
         </Tabs>
@@ -211,11 +232,11 @@ function BotmSpotlight({ onVote }: { onVote: () => void }) {
       <div className="grid sm:grid-cols-[11rem_1fr]">
         <img src={cover1} alt="The Lantern Hour book cover" width={704} height={944} className="h-full max-h-[22rem] w-full object-cover" />
         <div className="p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3"><span className="community-kicker"><Crown /> October Book of the Month</span><span className="text-xs text-community-muted">Discussion closes Oct 31</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><span className="community-kicker"><Crown /> October BOTM archive</span><span className="text-xs text-community-muted">Discussion closed Oct 31</span></div>
           <h2 className="mt-5 font-serif text-3xl font-semibold">The Lantern Hour</h2>
           <p className="mt-1 text-sm text-community-muted">Elise Carter · Literary Fiction</p>
-          <p className="mt-4 max-w-2xl leading-relaxed text-community-muted">A quiet novel about memory, set across one long winter night. This week we’re reading chapters 7–12 and tracing the moments its characters choose silence.</p>
-          <p className="mt-6 text-sm font-semibold text-community-gold">Current reading: chapters 7–12</p>
+          <p className="mt-4 max-w-2xl leading-relaxed text-community-muted">A quiet novel about memory, set across one long winter night. This archived guide covers chapters 7–12 and traces the moments its characters choose silence.</p>
+          <p className="mt-6 text-sm font-semibold text-community-gold">Archived reading guide: chapters 7–12</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button className="bg-community-purple text-community-foreground hover:bg-community-purple/85"><MessageCircle /> Join discussion</Button>
             <Button onClick={onVote} variant="outline" className="border-community-border bg-transparent text-community-foreground hover:bg-community-soft hover:text-community-foreground">Vote next read <ArrowRight /></Button>
@@ -332,9 +353,9 @@ function CommunitySidebar() {
   </aside>;
 }
 
-function BotmAndPolls({ vote, onVote, pollCounts }: { vote: string | null; onVote: (choice: string) => void; pollCounts: Record<string, number> }) {
+function BotmAndPolls({ vote, onVote, pollCounts, pollCountsError, pollOpen }: { vote: string | null; onVote: (choice: string) => void; pollCounts: Record<string, number>; pollCountsError: boolean; pollOpen: boolean }) {
   const totalVotes = Object.values(pollCounts).reduce((total, count) => total + count, 0);
-  return <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"><BotmSpotlight onVote={() => document.getElementById("next-poll")?.scrollIntoView({ behavior: "smooth" })} /><section id="next-poll" className="community-panel p-6 sm:p-8"><p className="community-kicker"><Star /> November shortlist</p><h2 className="mt-4 font-serif text-3xl font-semibold">Choose our next read</h2><p className="mt-2 text-sm text-community-muted">One vote per member · {totalVotes} votes cast</p><div className="mt-6 grid gap-3">{pollOptions.map((option) => { const count = pollCounts[option] ?? 0; const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0; return <Button key={option} onClick={() => onVote(option)} variant="outline" className={`h-auto justify-between border-community-border px-4 py-4 text-left text-community-foreground hover:bg-community-soft hover:text-community-foreground ${vote === option ? "bg-community-soft ring-1 ring-community-gold" : "bg-transparent"}`}><span><span className="block font-serif text-lg">{option}</span><span className="mt-1 block text-xs text-community-muted">{count} votes · {percentage}%</span></span>{vote === option ? <Check className="text-community-gold" /> : <Circle />}</Button>; })}</div></section></div>;
+  return <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"><BotmSpotlight onVote={() => document.getElementById("next-poll")?.scrollIntoView({ behavior: "smooth" })} /><section id="next-poll" className="community-panel p-6 sm:p-8"><p className="community-kicker"><Star /> November shortlist{pollOpen ? "" : " · voting closed"}</p><h2 className="mt-4 font-serif text-3xl font-semibold">Choose our next read</h2><p className="mt-2 text-sm text-community-muted">{pollOpen ? `One vote per member · ${totalVotes} votes cast` : `Voting closed · ${totalVotes} votes recorded`}</p>{pollCountsError && <p role="alert" className="mt-3 text-sm text-community-muted">Vote totals are temporarily unavailable.</p>}<div className="mt-6 grid gap-3">{pollOptions.map((option) => { const count = pollCounts[option] ?? 0; const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0; return <Button key={option} disabled={!pollOpen || pollCountsError} onClick={() => onVote(option)} variant="outline" className={`h-auto justify-between border-community-border px-4 py-4 text-left text-community-foreground hover:bg-community-soft hover:text-community-foreground ${vote === option ? "bg-community-soft ring-1 ring-community-gold" : "bg-transparent"}`}><span><span className="block font-serif text-lg">{option}</span><span className="mt-1 block text-xs text-community-muted">{count} votes · {percentage}%</span></span>{vote === option ? <Check className="text-community-gold" /> : <Circle />}</Button>; })}</div></section></div>;
 }
 
 function MembersDirectory() {
