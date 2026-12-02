@@ -21,4 +21,4 @@
 - [ ] Publish authentic Top 10 Books and Top 10 Authors challenge rankings
 - [ ] Complete author profiles and author-controlled submission management
 - [ ] Extend membership review details, history, and approval controls
-- [ ] Add manageable BOTM schedules, challenge milestones, and events (November poll is date-closed; schedule and admin controls remain pending)
+- [ ] Add manageable BOTM schedules, challenge milestones, and events (November poll has a client-side deadline and a database guard against post-deadline inserts/updates; schedule and admin controls remain pending)

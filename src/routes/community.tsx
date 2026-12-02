@@ -33,7 +33,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Tables } from "@/integrations/supabase/types";
 import { CommunityBookshelf } from "@/components/community-bookshelf";
-import { NOVEMBER_POLL_KEY, isNovemberPollOpen } from "@/lib/community-poll";
+import { NOVEMBER_POLL_KEY, NOVEMBER_POLL_CHOICES, isNovemberPollChoice, isNovemberPollOpen } from "@/lib/community-poll";
 
 export const Route = createFileRoute("/community")({
   head: () => ({
@@ -64,7 +64,6 @@ const moderators = [
   { name: "Community Desk", role: "Member support", initials: "CD" },
 ];
 
-const pollOptions = ["The Memory Police", "Small Things Like These", "The Vanishing Half"];
 const rules = ["Be thoughtful and generous in discussion.", "Mark spoilers clearly and keep them out of titles.", "No unsolicited promotion or repetitive posting.", "Respect privacy; do not repost member conversations."];
 
 function Community() {
@@ -138,13 +137,22 @@ function Community() {
   }
 
   async function castVote(choice: string) {
+    if (!isNovemberPollChoice(choice)) { setNotice("Choose one of the listed November titles."); return; }
     if (!isNovemberPollOpen()) { setNotice("The November poll is closed."); return; }
     if (!user || !joined) { setNotice("Join the group to vote in community polls."); return; }
     const { error } = await supabase.from("community_poll_votes").upsert(
       { user_id: user.id, poll_key: NOVEMBER_POLL_KEY, choice },
       { onConflict: "user_id,poll_key" },
     );
-    if (!error) { setVote(choice); setNotice("Your November vote is in."); void loadPollCounts(); }
+    if (error) {
+      setNotice(error.code === "23514"
+        ? "The November poll is closed. Its results are now read-only."
+        : "Your vote could not be saved. Please try again.");
+      return;
+    }
+    setVote(choice);
+    setNotice("Your November vote is in.");
+    void loadPollCounts();
   }
 
   async function requestBuddy(book: string) {
@@ -355,7 +363,7 @@ function CommunitySidebar() {
 
 function BotmAndPolls({ vote, onVote, pollCounts, pollCountsError, pollOpen }: { vote: string | null; onVote: (choice: string) => void; pollCounts: Record<string, number>; pollCountsError: boolean; pollOpen: boolean }) {
   const totalVotes = Object.values(pollCounts).reduce((total, count) => total + count, 0);
-  return <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"><BotmSpotlight onVote={() => document.getElementById("next-poll")?.scrollIntoView({ behavior: "smooth" })} /><section id="next-poll" className="community-panel p-6 sm:p-8"><p className="community-kicker"><Star /> November shortlist{pollOpen ? "" : " · voting closed"}</p><h2 className="mt-4 font-serif text-3xl font-semibold">Choose our next read</h2><p className="mt-2 text-sm text-community-muted">{pollOpen ? `One vote per member · ${totalVotes} votes cast` : `Voting closed · ${totalVotes} votes recorded`}</p>{pollCountsError && <p role="alert" className="mt-3 text-sm text-community-muted">Vote totals are temporarily unavailable.</p>}<div className="mt-6 grid gap-3">{pollOptions.map((option) => { const count = pollCounts[option] ?? 0; const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0; return <Button key={option} disabled={!pollOpen || pollCountsError} onClick={() => onVote(option)} variant="outline" className={`h-auto justify-between border-community-border px-4 py-4 text-left text-community-foreground hover:bg-community-soft hover:text-community-foreground ${vote === option ? "bg-community-soft ring-1 ring-community-gold" : "bg-transparent"}`}><span><span className="block font-serif text-lg">{option}</span><span className="mt-1 block text-xs text-community-muted">{count} votes · {percentage}%</span></span>{vote === option ? <Check className="text-community-gold" /> : <Circle />}</Button>; })}</div></section></div>;
+  return <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"><BotmSpotlight onVote={() => document.getElementById("next-poll")?.scrollIntoView({ behavior: "smooth" })} /><section id="next-poll" className="community-panel p-6 sm:p-8"><p className="community-kicker"><Star /> November shortlist{pollOpen ? "" : " · voting closed"}</p><h2 className="mt-4 font-serif text-3xl font-semibold">Choose our next read</h2><p className="mt-2 text-sm text-community-muted">{pollOpen ? `One vote per member · ${totalVotes} votes cast` : `Voting closed · ${totalVotes} votes recorded`}</p>{pollCountsError && <p role="alert" className="mt-3 text-sm text-community-muted">Vote totals are temporarily unavailable.</p>}<div className="mt-6 grid gap-3">{NOVEMBER_POLL_CHOICES.map((option) => { const count = pollCounts[option] ?? 0; const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0; return <Button key={option} disabled={!pollOpen || pollCountsError} onClick={() => onVote(option)} variant="outline" className={`h-auto justify-between border-community-border px-4 py-4 text-left text-community-foreground hover:bg-community-soft hover:text-community-foreground ${vote === option ? "bg-community-soft ring-1 ring-community-gold" : "bg-transparent"}`}><span><span className="block font-serif text-lg">{option}</span><span className="mt-1 block text-xs text-community-muted">{count} votes · {percentage}%</span></span>{vote === option ? <Check className="text-community-gold" /> : <Circle />}</Button>; })}</div></section></div>;
 }
 
 function MembersDirectory() {
