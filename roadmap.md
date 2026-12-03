@@ -18,7 +18,7 @@
 - [x] Compare remaining platform work against the uploaded complete-platform brief; record remaining work in the approved plan
 - [ ] Replace simulated book and community activity with genuine records; remove stale external-brand mention
 - [ ] Add member ratings, written reviews, helpful marks, and review reports
-- [ ] Publish authentic Top 10 Books and Top 10 Authors challenge rankings
+- [ ] Publish authentic Top 10 Books and Top 10 Authors challenge rankings (public ranking UI exists; this increment validates RPC aggregate values and pagination limits before client-side scoring. Database scoring eligibility, historical backfill, and live RPC/RLS verification remain outstanding)
 - [ ] Complete author profiles and author-controlled submission management
 - [ ] Extend membership review details, history, and approval controls
 - [ ] Add manageable BOTM schedules, challenge milestones, and events
