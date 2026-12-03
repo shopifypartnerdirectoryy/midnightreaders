@@ -28,6 +28,7 @@ export type Database = {
           user_id: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           biography?: string | null
           country?: string | null
@@ -66,6 +67,7 @@ export type Database = {
           title: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -96,6 +98,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name: string
           body: string
@@ -130,6 +133,7 @@ export type Database = {
           review_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           review_id: string
@@ -161,6 +165,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           created_at?: string
@@ -202,6 +207,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           book_id: string
@@ -258,6 +264,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           author_bio?: string | null
@@ -329,6 +336,7 @@ export type Database = {
           title: string
           total_chapters: number
         }
+        ComputedFields: never
         Insert: {
           author_name: string
           author_user_id?: string | null
@@ -373,6 +381,7 @@ export type Database = {
           joined_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           goal?: number
           joined_at?: string
@@ -395,6 +404,7 @@ export type Database = {
           note: string | null
           previous_status: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           application_id: string
@@ -451,6 +461,7 @@ export type Database = {
           user_id: string
           why_join: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           application_type?: string
@@ -516,6 +527,7 @@ export type Database = {
           pace: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           availability: string
           book_title: string
@@ -544,6 +556,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name: string
           body: string
@@ -570,6 +583,7 @@ export type Database = {
           member_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           joined_at?: string
           member_id?: string | null
@@ -590,6 +604,7 @@ export type Database = {
           poll_key: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           choice: string
           created_at?: string
@@ -614,6 +629,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           book_id: string
           campaign_key?: string
@@ -648,6 +664,7 @@ export type Database = {
           program: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -679,6 +696,7 @@ export type Database = {
           title: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -708,6 +726,7 @@ export type Database = {
           id: string
           is_author: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -729,6 +748,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           book_id: string
           chapter?: number
@@ -759,6 +779,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           book_id: string
           id?: string
@@ -792,6 +813,7 @@ export type Database = {
           published: boolean
           title: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           category?: string
@@ -816,6 +838,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -834,7 +857,7 @@ export type Database = {
     }
     Functions: {
       book_engagement_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           average_rating: number
           book_id: string
@@ -851,14 +874,14 @@ export type Database = {
         }[]
       }
       book_review_helpful_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           helpful_count: number
           review_id: string
         }[]
       }
       book_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           book_id: string
           comments: number
@@ -888,7 +911,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      member_count: { Args: never; Returns: number }
+      member_count: { Args: Record<PropertyKey, never>; Returns: number }
       review_community_application: {
         Args: {
           _admin_note?: string
