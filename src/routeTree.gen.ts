@@ -16,11 +16,13 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AwardsRouteImport } from './routes/awards'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as RankingsRouteImport } from './routes/rankings'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SpikesRouteImport } from './routes/spikes'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedSubmitRouteImport } from './routes/_authenticated/submit'
+import { Route as AuthorsIdRouteImport } from './routes/authors.$id'
 import { Route as BooksIndexRouteImport } from './routes/books.index'
 import { Route as BooksIdRouteImport } from './routes/books.$id'
 import { Route as CheckoutSlugRouteImport } from './routes/checkout.$slug'
@@ -63,6 +65,11 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RankingsRoute = RankingsRouteImport.update({
+  id: '/rankings',
+  path: '/rankings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
@@ -87,6 +94,11 @@ const AuthenticatedSubmitRoute = AuthenticatedSubmitRouteImport.update({
   id: '/submit',
   path: '/submit',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthorsIdRoute = AuthorsIdRouteImport.update({
+  id: '/authors/$id',
+  path: '/authors/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const BooksIndexRoute = BooksIndexRouteImport.update({
   id: '/books/',
@@ -132,11 +144,13 @@ export interface FileRoutesByFullPath {
   '/awards': typeof AwardsRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
+  '/rankings': typeof RankingsRoute
   '/search': typeof SearchRoute
   '/spikes': typeof SpikesRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/submit': typeof AuthenticatedSubmitRoute
+  '/authors/$id': typeof AuthorsIdRoute
   '/books/$id': typeof BooksIdRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -152,11 +166,13 @@ export interface FileRoutesByTo {
   '/awards': typeof AwardsRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
+  '/rankings': typeof RankingsRoute
   '/search': typeof SearchRoute
   '/spikes': typeof SpikesRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/submit': typeof AuthenticatedSubmitRoute
+  '/authors/$id': typeof AuthorsIdRoute
   '/books/$id': typeof BooksIdRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -174,11 +190,13 @@ export interface FileRoutesById {
   '/awards': typeof AwardsRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
+  '/rankings': typeof RankingsRoute
   '/search': typeof SearchRoute
   '/spikes': typeof SpikesRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/submit': typeof AuthenticatedSubmitRoute
+  '/authors/$id': typeof AuthorsIdRoute
   '/books/$id': typeof BooksIdRoute
   '/checkout/$slug': typeof CheckoutSlugRoute
   '/legal/$slug': typeof LegalSlugRoute
@@ -196,11 +214,13 @@ export interface FileRouteTypes {
     | '/awards'
     | '/community'
     | '/contact'
+    | '/rankings'
     | '/search'
     | '/spikes'
     | '/admin'
     | '/dashboard'
     | '/submit'
+    | '/authors/$id'
     | '/books/$id'
     | '/checkout/$slug'
     | '/legal/$slug'
@@ -216,11 +236,13 @@ export interface FileRouteTypes {
     | '/awards'
     | '/community'
     | '/contact'
+    | '/rankings'
     | '/search'
     | '/spikes'
     | '/admin'
     | '/dashboard'
     | '/submit'
+    | '/authors/$id'
     | '/books/$id'
     | '/checkout/$slug'
     | '/legal/$slug'
@@ -237,11 +259,13 @@ export interface FileRouteTypes {
     | '/awards'
     | '/community'
     | '/contact'
+    | '/rankings'
     | '/search'
     | '/spikes'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/_authenticated/submit'
+    | '/authors/$id'
     | '/books/$id'
     | '/checkout/$slug'
     | '/legal/$slug'
@@ -259,8 +283,10 @@ export interface RootRouteChildren {
   AwardsRoute: typeof AwardsRoute
   CommunityRoute: typeof CommunityRoute
   ContactRoute: typeof ContactRoute
+  RankingsRoute: typeof RankingsRoute
   SearchRoute: typeof SearchRoute
   SpikesRoute: typeof SpikesRoute
+  AuthorsIdRoute: typeof AuthorsIdRoute
   BooksIdRoute: typeof BooksIdRoute
   CheckoutSlugRoute: typeof CheckoutSlugRoute
   LegalSlugRoute: typeof LegalSlugRoute
@@ -320,6 +346,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rankings': {
+      id: '/rankings'
+      path: '/rankings'
+      fullPath: '/rankings'
+      preLoaderRoute: typeof RankingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/search': {
       id: '/search'
       path: '/search'
@@ -354,6 +387,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/submit'
       preLoaderRoute: typeof AuthenticatedSubmitRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/authors/$id': {
+      id: '/authors/$id'
+      path: '/authors/$id'
+      fullPath: '/authors/$id'
+      preLoaderRoute: typeof AuthorsIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/books/': {
       id: '/books/'
@@ -432,8 +472,10 @@ const rootRouteChildren: RootRouteChildren = {
   AwardsRoute: AwardsRoute,
   CommunityRoute: CommunityRoute,
   ContactRoute: ContactRoute,
+  RankingsRoute: RankingsRoute,
   SearchRoute: SearchRoute,
   SpikesRoute: SpikesRoute,
+  AuthorsIdRoute: AuthorsIdRoute,
   BooksIdRoute: BooksIdRoute,
   CheckoutSlugRoute: CheckoutSlugRoute,
   LegalSlugRoute: LegalSlugRoute,
