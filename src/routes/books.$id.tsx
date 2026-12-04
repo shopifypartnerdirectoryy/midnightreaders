@@ -32,6 +32,7 @@ function BookPage() {
   const [chapter, setChapter] = useState(0);
   const [comments, setComments] = useState<Tables<"book_comments">[]>([]);
   const [reviews, setReviews] = useState<Tables<"book_reviews">[]>([]);
+  const [ownReviewId, setOwnReviewId] = useState<string | null>(null);
   const [helpfulCounts, setHelpfulCounts] = useState<Record<string, number>>({});
   const [helpfulByMe, setHelpfulByMe] = useState<Set<string>>(new Set());
   const [isMember, setIsMember] = useState(false);
@@ -47,11 +48,18 @@ function BookPage() {
   }
   async function loadReviews() {
     const [{ data: reviewData }, { data: helpfulData }] = await Promise.all([
-      supabase.from("book_reviews").select("*").eq("book_id", id).order("created_at", { ascending: false }),
+      supabase.from("book_reviews").select("id,book_id,reviewer_name,rating,body,created_at,updated_at").eq("book_id", id).order("created_at", { ascending: false }),
       supabase.rpc("book_review_helpful_counts"),
     ]);
     setReviews(reviewData ?? []);
     setHelpfulCounts(Object.fromEntries((helpfulData ?? []).map((row) => [row.review_id, Number(row.helpful_count)])));
+  }
+  async function loadOwnReview() {
+    if (!user) return;
+    const { data } = await supabase.rpc("current_user_book_review", { _book_id: id });
+    const ownReview = data?.[0];
+    setOwnReviewId(ownReview?.id ?? null);
+    if (ownReview) { setReviewRating(ownReview.rating); setReviewBody(ownReview.body); }
   }
   useEffect(() => {
     supabase.from("books").select("*").eq("id", id).maybeSingle().then(({ data }) => setBook(data));
@@ -64,6 +72,7 @@ function BookPage() {
     void loadComments();
     supabase.from("community_members").select("user_id").eq("user_id", user.id).maybeSingle().then(({ data }) => setIsMember(Boolean(data)));
     supabase.from("book_review_helpful").select("review_id").eq("user_id", user.id).then(({ data }) => setHelpfulByMe(new Set((data ?? []).map((row) => row.review_id))));
+    void loadOwnReview();
   }, [user, id]);
 
   if (book === undefined) return <section className="mx-auto max-w-6xl px-4 py-20 text-muted-foreground">Loading…</section>;
@@ -95,8 +104,8 @@ function BookPage() {
     }, { onConflict: "book_id,user_id" });
     setReviewNotice(error ? "Your review could not be saved. Please try again." : "Your rating and review are saved.");
     if (!error) {
-      setReviewBody("");
       void loadReviews();
+      void loadOwnReview();
     }
   }
   async function toggleHelpful(reviewId: string) {
@@ -227,8 +236,8 @@ function BookPage() {
               <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">{review.reviewer_name}</p><p className="text-sm text-gold">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</p></div><time className="text-xs text-muted-foreground">{new Date(review.created_at).toLocaleDateString()}</time></div>
               <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{review.body}</p>
               <div className="mt-3 flex gap-4 text-xs">
-                {user && isMember && review.user_id !== user.id && <button onClick={() => void toggleHelpful(review.id)} className="text-accent">{helpfulByMe.has(review.id) ? "Helpful" : "Mark helpful"} · {helpfulCounts[review.id] ?? 0}</button>}
-                {user && isMember && review.user_id !== user.id && <button onClick={() => void reportReview(review.id)} className="text-muted-foreground">Report</button>}
+                {user && isMember && review.id !== ownReviewId && <button onClick={() => void toggleHelpful(review.id)} className="text-accent">{helpfulByMe.has(review.id) ? "Helpful" : "Mark helpful"} · {helpfulCounts[review.id] ?? 0}</button>}
+                {user && isMember && review.id !== ownReviewId && <button onClick={() => void reportReview(review.id)} className="text-muted-foreground">Report</button>}
                 {(!user || !isMember) && <span className="text-muted-foreground">Helpful · {helpfulCounts[review.id] ?? 0}</span>}
               </div>
             </li>

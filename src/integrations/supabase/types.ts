@@ -621,6 +621,40 @@ export type Database = {
         }
         Relationships: []
       }
+      community_settings: {
+        Row: {
+          accepted_payment_methods: string | null
+          currency: string
+          membership_fee: number | null
+          payment_account_details: string | null
+          payment_instructions: string | null
+          singleton: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_payment_methods?: string | null
+          currency?: string
+          membership_fee?: number | null
+          payment_account_details?: string | null
+          payment_instructions?: string | null
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          accepted_payment_methods?: string | null
+          currency?: string
+          membership_fee?: number | null
+          payment_account_details?: string | null
+          payment_instructions?: string | null
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       competition_book_votes: {
         Row: {
           book_id: string
@@ -902,6 +936,15 @@ export type Database = {
         Returns: {
           choice: string
           vote_count: number
+        }[]
+      }
+      current_user_book_review: {
+        Args: { _book_id: string }
+        Returns: {
+          body: string
+          id: string
+          rating: number
+          updated_at: string
         }[]
       }
       has_role: {
