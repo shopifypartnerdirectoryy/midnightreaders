@@ -90,7 +90,7 @@
       "idx": 12,
       "version": "7",
       "when": 1796405789000,
-      "tag": "0012_guard_competition_vote_provenance",
+      "tag": "0016_guard_competition_vote_provenance",
       "breakpoints": true
     }
   ]
