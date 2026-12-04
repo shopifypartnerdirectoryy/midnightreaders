@@ -18,7 +18,7 @@
 - [x] Compare remaining platform work against the uploaded complete-platform brief; record remaining work in the approved plan
 - [ ] Replace simulated book and community activity with genuine records; remove stale external-brand mention
 - [ ] Add member ratings, written reviews, helpful marks, and review reports
-- [ ] Publish authentic Top 10 Books and Top 10 Authors challenge rankings
+- [ ] Publish authentic Top 10 Books and Top 10 Authors challenge rankings (leaderboard UI and client aggregate validation exist; database vote provenance guard proposed in migration 0016; scoring eligibility, historical window and live RPC/RLS verification remain open)
 - [ ] Complete author profiles and author-controlled submission management
 - [ ] Extend membership review details, history, and approval controls
 - [ ] Add manageable BOTM schedules, challenge milestones, and events
