@@ -12,7 +12,7 @@ const programOptions = ["Book Discovery", "Reading Challenge", "Spotlight Challe
 
 function Submit() {
   const { user } = Route.useRouteContext();
-  const [f, setF] = useState({ title: "", author_name: "", genre: "", description: "", cover_url: "", buy_link: "" });
+  const [f, setF] = useState({ title: "", author_name: "", genre: "", description: "", cover_url: "", buy_link: "", synopsis: "", author_country: "", author_bio: "", author_website: "", newsletter_link: "", social_links: "", publication_date: "", language: "", series_info: "", content_warnings: "", other_purchase_links: "" });
   const [programs, setPrograms] = useState<string[]>([]);
   const [agree, setAgree] = useState(false);
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
@@ -20,7 +20,7 @@ function Submit() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setState("busy");
-    const { error } = await supabase.from("book_submissions").insert({ ...f, user_id: user.id, programs, cover_url: f.cover_url || null, buy_link: f.buy_link || null });
+    const { error } = await supabase.from("book_submissions").insert({ ...f, user_id: user.id, programs, cover_url: f.cover_url || null, buy_link: f.buy_link || null, publication_date: f.publication_date || null });
     setState(error ? "error" : "done");
   }
 
@@ -41,6 +41,19 @@ function Submit() {
         <input className="field" placeholder="Author name" required maxLength={200} value={f.author_name} onChange={set("author_name")} />
         <input className="field" placeholder="Genre" maxLength={100} value={f.genre} onChange={set("genre")} />
         <textarea className="field" rows={4} placeholder="Short description" maxLength={2000} value={f.description} onChange={set("description")} />
+        <textarea className="field" rows={5} placeholder="Full synopsis (optional)" maxLength={10000} value={f.synopsis} onChange={set("synopsis")} />
+        <p className="mt-3 text-sm font-semibold">Author details (optional)</p>
+        <input className="field" placeholder="Author country" maxLength={100} value={f.author_country} onChange={set("author_country")} />
+        <textarea className="field" rows={4} placeholder="Author biography" maxLength={5000} value={f.author_bio} onChange={set("author_bio")} />
+        <input className="field" type="url" placeholder="Author website" maxLength={2000} value={f.author_website} onChange={set("author_website")} />
+        <input className="field" type="url" placeholder="Newsletter link" maxLength={2000} value={f.newsletter_link} onChange={set("newsletter_link")} />
+        <textarea className="field" rows={2} placeholder="Social links (URLs, one per line)" maxLength={2000} value={f.social_links} onChange={set("social_links")} />
+        <p className="mt-3 text-sm font-semibold">Book metadata (optional)</p>
+        <input className="field" type="date" placeholder="Publication date" value={f.publication_date} onChange={set("publication_date")} />
+        <input className="field" placeholder="Language" maxLength={100} value={f.language} onChange={set("language")} />
+        <input className="field" placeholder="Series / volume information" maxLength={500} value={f.series_info} onChange={set("series_info")} />
+        <textarea className="field" rows={2} placeholder="Content warnings" maxLength={1000} value={f.content_warnings} onChange={set("content_warnings")} />
+        <textarea className="field" rows={2} placeholder="Additional purchase links" maxLength={2000} value={f.other_purchase_links} onChange={set("other_purchase_links")} />
         <input className="field" type="url" placeholder="Cover image link (optional)" value={f.cover_url} onChange={set("cover_url")} />
         <input className="field" type="url" placeholder="Where to buy (optional)" value={f.buy_link} onChange={set("buy_link")} />
         <p className="mt-2 text-sm font-semibold">Programs you're interested in</p>
