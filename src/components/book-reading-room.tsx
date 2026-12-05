@@ -7,7 +7,7 @@ export function BookReadingRoom({ bookId, submissionPreview = false }: { bookId:
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 font-serif text-xl font-semibold"><BookOpen className="size-5 text-gold" /> Reading room</h2>
-          {submissionPreview && <p className="mt-3 max-w-md text-sm text-muted-foreground">How your book could appear to our community of 10,000+ members. Publication awaits editorial approval.</p>}
+          {submissionPreview && <p className="mt-3 max-w-md text-sm text-muted-foreground">How your book could appear in the Midnight Readers community. Publication awaits editorial approval.</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to="/community" className="btn-glass !px-4 !py-2"><Users className="size-4" /> Community</Link>
