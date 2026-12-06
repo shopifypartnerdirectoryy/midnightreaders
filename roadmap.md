@@ -21,4 +21,4 @@
 - [ ] Publish authentic Top 10 Books and Top 10 Authors challenge rankings
 - [ ] Complete author profiles and author-controlled submission management
 - [ ] Extend membership review details, history, and approval controls
-- [ ] Add manageable BOTM schedules, challenge milestones, and events
+- [ ] Add manageable BOTM schedules, challenge milestones, and events (November poll UI now passes live totals and disables voting after its December 1, 2026 Eastern deadline; database enforcement and admin scheduling remain pending)
