@@ -33,6 +33,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Tables } from "@/integrations/supabase/types";
 import { CommunityBookshelf } from "@/components/community-bookshelf";
+import { isNovemberPollOpen } from "@/lib/community-poll";
 
 export const Route = createFileRoute("/community")({
   head: () => ({
@@ -118,6 +119,7 @@ function Community() {
   }
 
   async function castVote(choice: string) {
+    if (!isNovemberPollOpen()) { setNotice("The November poll has closed. Results remain available."); return; }
     if (!user || !joined) { setNotice("Join the group to vote in community polls."); return; }
     const { error } = await supabase.from("community_poll_votes").upsert(
       { user_id: user.id, poll_key: "november-2026", choice },
@@ -192,7 +194,7 @@ function Community() {
           </TabsContent>
 
           <TabsContent value="discussions" className="mt-8"><DiscussionFeed category={category} setCategory={setCategory} discussions={visibleDiscussions} joined={joined} onCreated={(discussion) => setDiscussions((items) => [discussion, ...items])} expanded /></TabsContent>
-          <TabsContent value="botm-and-polls" className="mt-8"><BotmAndPolls vote={vote} onVote={castVote} /></TabsContent>
+          <TabsContent value="botm-and-polls" className="mt-8"><BotmAndPolls vote={vote} onVote={castVote} pollCounts={pollCounts} /></TabsContent>
           <TabsContent value="buddy-reads" className="mt-8"><BuddyMatchmaker requests={buddyRequested} joined={joined} onRequest={requestBuddy} expanded /></TabsContent>
           <TabsContent value="members" className="mt-8"><MembersDirectory /></TabsContent>
         </Tabs>
@@ -333,8 +335,9 @@ function CommunitySidebar() {
 }
 
 function BotmAndPolls({ vote, onVote, pollCounts }: { vote: string | null; onVote: (choice: string) => void; pollCounts: Record<string, number> }) {
+  const pollOpen = isNovemberPollOpen();
   const totalVotes = Object.values(pollCounts).reduce((total, count) => total + count, 0);
-  return <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"><BotmSpotlight onVote={() => document.getElementById("next-poll")?.scrollIntoView({ behavior: "smooth" })} /><section id="next-poll" className="community-panel p-6 sm:p-8"><p className="community-kicker"><Star /> November shortlist</p><h2 className="mt-4 font-serif text-3xl font-semibold">Choose our next read</h2><p className="mt-2 text-sm text-community-muted">One vote per member · {totalVotes} votes cast</p><div className="mt-6 grid gap-3">{pollOptions.map((option) => { const count = pollCounts[option] ?? 0; const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0; return <Button key={option} onClick={() => onVote(option)} variant="outline" className={`h-auto justify-between border-community-border px-4 py-4 text-left text-community-foreground hover:bg-community-soft hover:text-community-foreground ${vote === option ? "bg-community-soft ring-1 ring-community-gold" : "bg-transparent"}`}><span><span className="block font-serif text-lg">{option}</span><span className="mt-1 block text-xs text-community-muted">{count} votes · {percentage}%</span></span>{vote === option ? <Check className="text-community-gold" /> : <Circle />}</Button>; })}</div></section></div>;
+  return <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"><BotmSpotlight onVote={() => document.getElementById("next-poll")?.scrollIntoView({ behavior: "smooth" })} /><section id="next-poll" className="community-panel p-6 sm:p-8"><p className="community-kicker"><Star /> November shortlist</p><h2 className="mt-4 font-serif text-3xl font-semibold">Choose our next read</h2><p className="mt-2 text-sm text-community-muted">{pollOpen ? "One vote per member" : "Voting closed"} · {totalVotes} votes cast</p><div className="mt-6 grid gap-3">{pollOptions.map((option) => { const count = pollCounts[option] ?? 0; const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0; return <Button key={option} disabled={!pollOpen} onClick={() => onVote(option)} variant="outline" className={`h-auto justify-between border-community-border px-4 py-4 text-left text-community-foreground hover:bg-community-soft hover:text-community-foreground ${vote === option ? "bg-community-soft ring-1 ring-community-gold" : "bg-transparent"}`}><span><span className="block font-serif text-lg">{option}</span><span className="mt-1 block text-xs text-community-muted">{count} votes · {percentage}%</span></span>{vote === option ? <Check className="text-community-gold" /> : <Circle />}</Button>; })}</div></section></div>;
 }
 
 function MembersDirectory() {
