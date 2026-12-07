@@ -97,6 +97,13 @@ function Index() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-4 py-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-6">
+          <div><p className="text-xs font-semibold uppercase tracking-widest text-gold">Challenge recognition</p><h2 className="mt-2 font-serif text-2xl font-semibold">Books and authors, ranked by real reader participation</h2></div>
+          <Link to="/rankings" className="btn-glass">View literary rankings</Link>
+        </div>
+      </section>
+
       <CommunityBookshelf />
 
       <section className="mx-auto max-w-6xl px-4 py-12">

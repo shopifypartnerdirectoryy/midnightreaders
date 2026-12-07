@@ -19,6 +19,7 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground lg:flex">
           <Link to="/programs" className="hover:text-foreground">Programs</Link>
           <Link to="/books" className="hover:text-foreground">Books</Link>
+          <Link to="/rankings" className="hover:text-foreground">Rankings</Link>
           <Link to="/spikes" className="hover:text-foreground">Spikes</Link>
           <Link to="/awards" className="hover:text-foreground">Awards</Link>
           <Link to="/community" className="hover:text-foreground">Community</Link>
@@ -45,7 +46,7 @@ export function SiteFooter() {
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <span className="font-serif font-semibold text-foreground">☾ Midnight Readers Club</span>
           <span>Reading for Growth · @midnightreadershq</span>
-          <span className="flex gap-4"><Link to="/about">About</Link><Link to="/contact">Contact</Link></span>
+          <span className="flex gap-4"><Link to="/rankings">Rankings</Link><Link to="/about">About</Link><Link to="/contact">Contact</Link></span>
         </div>
         <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
           {legal.map(([s, l]) => <Link key={s} to="/legal/$slug" params={{ slug: s }} className="hover:text-foreground">{l}</Link>)}

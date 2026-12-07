@@ -332,6 +332,7 @@ export type Database = {
           other_purchase_links: string | null
           program: string | null
           publisher: string | null
+          source_submission_id: string | null
           synopsis: string | null
           title: string
           total_chapters: number
@@ -351,6 +352,7 @@ export type Database = {
           other_purchase_links?: string | null
           program?: string | null
           publisher?: string | null
+          source_submission_id?: string | null
           synopsis?: string | null
           title: string
           total_chapters?: number
@@ -369,6 +371,7 @@ export type Database = {
           other_purchase_links?: string | null
           program?: string | null
           publisher?: string | null
+          source_submission_id?: string | null
           synopsis?: string | null
           title?: string
           total_chapters?: number

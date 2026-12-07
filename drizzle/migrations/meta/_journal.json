@@ -92,6 +92,27 @@
       "when": 1796423298670,
       "tag": "0012_membership_settings_review_privacy",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796658892958,
+      "tag": "0013_author_pending_submission_edits",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796658946911,
+      "tag": "0014_allow_review_of_updated_access_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796658966037,
+      "tag": "0015_link_published_books_to_submissions",
+      "breakpoints": true
     }
   ]
 }

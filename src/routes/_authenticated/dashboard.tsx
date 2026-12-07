@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "My MRC — Midnight Readers Club" }, { name: "robots", content: "noindex" }] }),
@@ -45,14 +46,22 @@ function Dashboard() {
   const [shelf, setShelf] = useState<ShelfRow[]>([]);
   const [subs, setSubs] = useState<Sub[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
+  const [hasAuthorProfile, setHasAuthorProfile] = useState(false);
+  const [authorBio, setAuthorBio] = useState("");
+  const [authorCountry, setAuthorCountry] = useState("");
+  const [authorWebsite, setAuthorWebsite] = useState("");
+  const [authorNewsletter, setAuthorNewsletter] = useState("");
+  const [authorSocial, setAuthorSocial] = useState("");
+  const [authorMessage, setAuthorMessage] = useState("");
 
   async function load() {
-    const [p, e, s, b, n] = await Promise.all([
+    const [p, e, s, b, n, author] = await Promise.all([
       supabase.from("profiles").select("display_name,is_author").eq("id", user.id).maybeSingle(),
       supabase.from("challenge_enrollments").select("goal").eq("user_id", user.id).maybeSingle(),
       supabase.from("shelf").select("id,status,books(title,author_name)").order("updated_at", { ascending: false }),
       supabase.from("book_submissions").select("id,title,status,admin_note").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("notifications").select("id,user_id,title,body,link,read_at,created_at").order("created_at", { ascending: false }).limit(20),
+      supabase.from("author_profiles").select("*").eq("user_id", user.id).maybeSingle(),
     ]);
     setName(p.data?.display_name ?? ""); setEditName(p.data?.display_name ?? "");
     setIsAuthor(!!p.data?.is_author);
@@ -60,6 +69,12 @@ function Dashboard() {
     setShelf((s.data as ShelfRow[]) ?? []);
     setSubs(b.data ?? []);
     setNotes(n.data ?? []);
+    setHasAuthorProfile(Boolean(author.data));
+    setAuthorBio(author.data?.biography ?? "");
+    setAuthorCountry(author.data?.country ?? "");
+    setAuthorWebsite(author.data?.website ?? "");
+    setAuthorNewsletter(author.data?.newsletter_link ?? "");
+    setAuthorSocial(author.data?.social_links ?? "");
   }
   useEffect(() => { void load(); }, []);
 
@@ -70,6 +85,21 @@ function Dashboard() {
   async function saveProfile() {
     await supabase.from("profiles").update({ display_name: editName.trim().slice(0, 60), is_author: isAuthor }).eq("id", user.id);
     void load();
+  }
+  async function saveAuthorProfile() {
+    const displayName = editName.trim() || name || user.email?.split("@")[0] || "Author";
+    const profile: Tables<"author_profiles">["Insert"] = {
+      user_id: user.id,
+      display_name: displayName.slice(0, 160),
+      biography: authorBio.trim() || null,
+      country: authorCountry.trim() || null,
+      website: authorWebsite.trim() || null,
+      newsletter_link: authorNewsletter.trim() || null,
+      social_links: authorSocial.trim() || null,
+    };
+    const { error } = await supabase.from("author_profiles").upsert(profile, { onConflict: "user_id" });
+    setAuthorMessage(error ? "Your author profile could not be saved." : "Your author profile is saved.");
+    if (!error) { setHasAuthorProfile(true); void load(); }
   }
   async function markRead(id: string) {
     await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id);
@@ -113,6 +143,19 @@ function Dashboard() {
             {!shelf.length && <li className="text-sm text-muted-foreground">Nothing saved yet.</li>}
           </ul>
         </div>
+
+        {isAuthor && <div className="glass rounded-[2rem] p-8 md:col-span-2">
+          <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-widest text-gold">Public author page</p><h2 className="mt-2 font-serif text-2xl font-semibold">Author profile</h2></div>{hasAuthorProfile && <Link to="/authors/$id" params={{ id: user.id }} className="text-sm font-semibold text-accent">View profile →</Link>}</div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <input className="field" placeholder="Country" maxLength={100} value={authorCountry} onChange={(event) => setAuthorCountry(event.target.value)} />
+            <input className="field" type="url" placeholder="Author website" value={authorWebsite} onChange={(event) => setAuthorWebsite(event.target.value)} />
+            <input className="field" type="url" placeholder="Newsletter link" value={authorNewsletter} onChange={(event) => setAuthorNewsletter(event.target.value)} />
+            <input className="field" placeholder="Social links" maxLength={1000} value={authorSocial} onChange={(event) => setAuthorSocial(event.target.value)} />
+            <textarea className="field sm:col-span-2" rows={5} maxLength={5000} placeholder="Author biography" value={authorBio} onChange={(event) => setAuthorBio(event.target.value)} />
+            <button onClick={saveAuthorProfile} className="btn-ink justify-self-start">Save author profile</button>
+            {authorMessage && <p role="status" className="self-center text-sm text-muted-foreground">{authorMessage}</p>}
+          </div>
+        </div>}
 
         <MyReadingProgress />
 

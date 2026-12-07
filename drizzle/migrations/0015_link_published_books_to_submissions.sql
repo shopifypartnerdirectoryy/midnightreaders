@@ -1,0 +1,2 @@
+ALTER TABLE public.books ADD COLUMN IF NOT EXISTS source_submission_id uuid;
+CREATE UNIQUE INDEX IF NOT EXISTS books_source_submission_id_unique ON public.books (source_submission_id) WHERE source_submission_id IS NOT NULL;

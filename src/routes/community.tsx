@@ -16,8 +16,6 @@ import {
 } from "lucide-react";
 import communityBanner from "@/assets/community-banner.jpg";
 import cover1 from "@/assets/cover-1.jpg";
-import cover2 from "@/assets/cover-2.jpg";
-import cover3 from "@/assets/cover-3.jpg";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,7 +26,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Tables } from "@/integrations/supabase/types";
@@ -52,9 +49,9 @@ type Category = "All" | "Announcements" | "BOTM" | "Buddy Reads";
 type Discussion = Pick<Tables<"community_discussions">, "id" | "author_name" | "body" | "category" | "created_at" | "title">;
 
 const editorialDiscussions: Discussion[] = [
-  { id: "mrc-welcome", author_name: "MRC Editorial", category: "Announcements", title: "Welcome to our October reading room", body: "The doors are open. Introduce yourself, share what you are reading, and settle in for this month’s conversations.", created_at: "2026-10-05T08:00:00.000Z" },
+  { id: "mrc-welcome", author_name: "MRC Editorial", category: "Announcements", title: "Welcome to the reading room", body: "Introduce yourself, share what you are reading, and settle in for thoughtful conversations.", created_at: "2026-10-05T08:00:00.000Z" },
   { id: "mrc-botm", author_name: "MRC Book Team", category: "BOTM", title: "The Lantern Hour — chapters 1–6", body: "What do you make of the winter-house setting? Spoilers are welcome inside the thread, but please keep titles spoiler-free.", created_at: "2026-10-04T19:30:00.000Z" },
-  { id: "mrc-buddy", author_name: "MRC Community Team", category: "Buddy Reads", title: "Weekend readers: find your October reading partner", body: "Share your pace and time zone. We will keep matching open throughout the month.", created_at: "2026-10-03T21:15:00.000Z" },
+  { id: "mrc-buddy", author_name: "MRC Community Team", category: "Buddy Reads", title: "Find a reading partner", body: "Share your pace and time zone when you post a buddy-read request.", created_at: "2026-10-03T21:15:00.000Z" },
 ];
 
 const moderators = [
@@ -192,7 +189,7 @@ function Community() {
           </TabsContent>
 
           <TabsContent value="discussions" className="mt-8"><DiscussionFeed category={category} setCategory={setCategory} discussions={visibleDiscussions} joined={joined} onCreated={(discussion) => setDiscussions((items) => [discussion, ...items])} expanded /></TabsContent>
-          <TabsContent value="botm-and-polls" className="mt-8"><BotmAndPolls vote={vote} onVote={castVote} /></TabsContent>
+          <TabsContent value="botm-and-polls" className="mt-8"><BotmAndPolls vote={vote} onVote={castVote} pollCounts={pollCounts} /></TabsContent>
           <TabsContent value="buddy-reads" className="mt-8"><BuddyMatchmaker requests={buddyRequested} joined={joined} onRequest={requestBuddy} expanded /></TabsContent>
           <TabsContent value="members" className="mt-8"><MembersDirectory /></TabsContent>
         </Tabs>
@@ -211,11 +208,11 @@ function BotmSpotlight({ onVote }: { onVote: () => void }) {
       <div className="grid sm:grid-cols-[11rem_1fr]">
         <img src={cover1} alt="The Lantern Hour book cover" width={704} height={944} className="h-full max-h-[22rem] w-full object-cover" />
         <div className="p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3"><span className="community-kicker"><Crown /> October Book of the Month</span><span className="text-xs text-community-muted">Discussion closes Oct 31</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><span className="community-kicker"><Crown /> MRC Book of the Month</span><span className="text-xs text-community-muted">Reading room selection</span></div>
           <h2 className="mt-5 font-serif text-3xl font-semibold">The Lantern Hour</h2>
           <p className="mt-1 text-sm text-community-muted">Elise Carter · Literary Fiction</p>
-          <p className="mt-4 max-w-2xl leading-relaxed text-community-muted">A quiet novel about memory, set across one long winter night. This week we’re reading chapters 7–12 and tracing the moments its characters choose silence.</p>
-          <p className="mt-6 text-sm font-semibold text-community-gold">Current reading: chapters 7–12</p>
+          <p className="mt-4 max-w-2xl leading-relaxed text-community-muted">A quiet novel about memory, set across one long winter night. The discussion guide follows the moments its characters choose silence.</p>
+          <p className="mt-6 text-sm font-semibold text-community-gold">Discussion guide: chapters 7–12</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button className="bg-community-purple text-community-foreground hover:bg-community-purple/85"><MessageCircle /> Join discussion</Button>
             <Button onClick={onVote} variant="outline" className="border-community-border bg-transparent text-community-foreground hover:bg-community-soft hover:text-community-foreground">Vote next read <ArrowRight /></Button>
@@ -295,7 +292,6 @@ function NewTopicDialog({ joined, onCreated }: { joined: boolean; onCreated: (di
 }
 
 function BuddyMatchmaker({ requests, joined, onRequest, expanded = false }: { requests: string[]; joined: boolean; onRequest: (book: string) => void; expanded?: boolean }) {
-  const { user } = useAuth();
   const [list, setList] = useState<Tables<"community_buddy_requests">[]>([]);
   const [bookTitles, setBookTitles] = useState<string[]>([]);
   const [selectedBook, setSelectedBook] = useState("");
@@ -303,7 +299,7 @@ function BuddyMatchmaker({ requests, joined, onRequest, expanded = false }: { re
     supabase.from("books").select("title").order("title").then(({ data }) => setBookTitles((data ?? []).map((book) => book.title)));
     if (!joined) { setList([]); return; }
     supabase.from("community_buddy_requests").select("*").order("created_at", { ascending: false }).limit(expanded ? 20 : 4).then(({ data }) => setList(data ?? []));
-  }, [joined, expanded]);
+  }, [joined, expanded, requests]);
   return (
     <section className="community-panel p-6 sm:p-8">
       <SectionHeading eyebrow="Read in company" title="Buddy reading matchmaker" />
