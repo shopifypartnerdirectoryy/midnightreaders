@@ -92,6 +92,13 @@
       "when": 1796423298670,
       "tag": "0012_membership_settings_review_privacy",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796652300000,
+      "tag": "0017_author_pending_submission_edits",
+      "breakpoints": true
     }
   ]
 }

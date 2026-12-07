@@ -31,7 +31,7 @@ function MyReadingProgress() {
     </div>
   );
 }
-type Sub = { id: string; title: string; status: string; admin_note: string | null };
+type Sub = { id: string; title: string; author_name: string; genre: string | null; description: string | null; status: string; admin_note: string | null };
 type Note = { id: string; user_id: string | null; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string };
 
 function Dashboard() {
@@ -44,6 +44,9 @@ function Dashboard() {
   const [goalInput, setGoalInput] = useState(12);
   const [shelf, setShelf] = useState<ShelfRow[]>([]);
   const [subs, setSubs] = useState<Sub[]>([]);
+  const [editingSub, setEditingSub] = useState<string | null>(null);
+  const [subDraft, setSubDraft] = useState({ title: "", author_name: "", genre: "", description: "" });
+  const [subMessage, setSubMessage] = useState("");
   const [notes, setNotes] = useState<Note[]>([]);
 
   async function load() {
@@ -51,7 +54,7 @@ function Dashboard() {
       supabase.from("profiles").select("display_name,is_author").eq("id", user.id).maybeSingle(),
       supabase.from("challenge_enrollments").select("goal").eq("user_id", user.id).maybeSingle(),
       supabase.from("shelf").select("id,status,books(title,author_name)").order("updated_at", { ascending: false }),
-      supabase.from("book_submissions").select("id,title,status,admin_note").eq("user_id", user.id).order("created_at", { ascending: false }),
+      supabase.from("book_submissions").select("id,title,author_name,genre,description,status,admin_note").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("notifications").select("id,user_id,title,body,link,read_at,created_at").order("created_at", { ascending: false }).limit(20),
     ]);
     setName(p.data?.display_name ?? ""); setEditName(p.data?.display_name ?? "");
@@ -70,6 +73,19 @@ function Dashboard() {
   async function saveProfile() {
     await supabase.from("profiles").update({ display_name: editName.trim().slice(0, 60), is_author: isAuthor }).eq("id", user.id);
     void load();
+  }
+  function beginSubmissionEdit(sub: Sub) {
+    setEditingSub(sub.id);
+    setSubDraft({ title: sub.title, author_name: sub.author_name, genre: sub.genre ?? "", description: sub.description ?? "" });
+    setSubMessage("");
+  }
+  async function saveSubmissionEdit(id: string) {
+    const title = subDraft.title.trim();
+    const author_name = subDraft.author_name.trim();
+    if (!title || !author_name) { setSubMessage("Book title and author are required."); return; }
+    const { error } = await supabase.from("book_submissions").update({ title, author_name, genre: subDraft.genre.trim() || null, description: subDraft.description.trim() || null }).eq("id", id).eq("status", "pending");
+    if (error) { setSubMessage("Could not save this submission. It may already be under review."); return; }
+    setEditingSub(null); setSubMessage("Submission updated."); void load();
   }
   async function markRead(id: string) {
     await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id);
@@ -119,8 +135,8 @@ function Dashboard() {
         <div className="glass rounded-[2rem] p-8 md:col-span-2">
           <div className="flex items-center justify-between"><p className="text-xs font-semibold uppercase tracking-widest text-gold">My book submissions</p><Link to="/submit" className="text-sm font-semibold text-accent">Submit a book →</Link></div>
           <ul className="mt-4 grid gap-2">
-            {subs.map((s) => <li key={s.id} className="text-sm"><span className="font-semibold">{s.title}</span> — <span className="capitalize">{s.status}</span>{s.admin_note && <span className="text-muted-foreground"> · {s.admin_note}</span>}</li>)}
-            {!subs.length && <li className="text-sm text-muted-foreground">Authors can submit books for MRC programs.</li>}
+            {subs.map((s) => <li key={s.id} className="rounded-xl border border-border/60 p-3 text-sm"><div className="flex flex-wrap items-center justify-between gap-2"><span><span className="font-semibold">{s.title}</span> — <span className="capitalize">{s.status.replaceAll("_", " ")}</span></span>{s.status === "pending" && <button onClick={() => editingSub === s.id ? setEditingSub(null) : beginSubmissionEdit(s)} className="text-accent underline">{editingSub === s.id ? "Cancel" : "Edit pending submission"}</button>}</div>{s.admin_note && <p className="mt-1 text-muted-foreground">Review note: {s.admin_note}</p>}{editingSub === s.id && <div className="mt-3 grid gap-2"><input className="field" aria-label="Book title" maxLength={200} value={subDraft.title} onChange={(e) => setSubDraft({ ...subDraft, title: e.target.value })} /><input className="field" aria-label="Author name" maxLength={200} value={subDraft.author_name} onChange={(e) => setSubDraft({ ...subDraft, author_name: e.target.value })} /><input className="field" aria-label="Genre" maxLength={100} value={subDraft.genre} onChange={(e) => setSubDraft({ ...subDraft, genre: e.target.value })} /><textarea className="field" aria-label="Description" rows={3} maxLength={2000} value={subDraft.description} onChange={(e) => setSubDraft({ ...subDraft, description: e.target.value })} /><button onClick={() => void saveSubmissionEdit(s.id)} className="btn-ink justify-self-start">Save changes</button></div>}</li>)}
+            {subMessage && <li role="status" className="text-sm text-muted-foreground">{subMessage}</li>}{!subs.length && <li className="text-sm text-muted-foreground">Authors can submit books for MRC programs.</li>}
           </ul>
         </div>
 
