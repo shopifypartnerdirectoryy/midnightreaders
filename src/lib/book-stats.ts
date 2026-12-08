@@ -16,30 +16,49 @@ export type BookEngagementStat = {
   engagement_score: number;
 };
 
+/** Treat malformed aggregate values as unavailable/zero, never as NaN or negative ranking weight. */
+export function nonNegativeCount(value: unknown): number {
+  const parsed = typeof value === "number" || typeof value === "string" ? Number(value) : NaN;
+  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : 0;
+}
+
+export function normalizeBookEngagementStat(stat: Record<string, unknown>): BookEngagementStat | null {
+  if (typeof stat.book_id !== "string" || !stat.book_id.trim()) return null;
+  const rating = Number(stat.average_rating);
+  return {
+    book_id: stat.book_id,
+    readers: nonNegativeCount(stat.readers),
+    finished: nonNegativeCount(stat.finished),
+    comments: nonNegativeCount(stat.comments),
+    average_rating: Number.isFinite(rating) ? Math.min(5, Math.max(0, rating)) : 0,
+    rating_count: nonNegativeCount(stat.rating_count),
+    review_count: nonNegativeCount(stat.review_count),
+    votes: nonNegativeCount(stat.votes),
+    challenge_comments: nonNegativeCount(stat.challenge_comments),
+    challenge_completions: nonNegativeCount(stat.challenge_completions),
+    challenge_unique_readers: nonNegativeCount(stat.challenge_unique_readers),
+    engagement_score: nonNegativeCount(stat.engagement_score),
+  };
+}
+
+function safeLimit(limit: number, fallback: number): number {
+  return Number.isSafeInteger(limit) && limit > 0 ? limit : fallback;
+}
+
 export async function fetchBookStats(): Promise<Record<string, BookStat>> {
-  const { data } = await supabase.rpc("book_stats");
-  return Object.fromEntries((data ?? []).map((s) => [s.book_id, {
-    book_id: s.book_id, readers: Number(s.readers), finished: Number(s.finished), week_activity: Number(s.week_activity), comments: Number(s.comments),
+  const { data, error } = await supabase.rpc("book_stats");
+  if (error) return {};
+  return Object.fromEntries((data ?? []).filter((s) => typeof s.book_id === "string" && s.book_id.length > 0).map((s) => [s.book_id, {
+    book_id: s.book_id, readers: nonNegativeCount(s.readers), finished: nonNegativeCount(s.finished), week_activity: nonNegativeCount(s.week_activity), comments: nonNegativeCount(s.comments),
   }]));
 }
 
 export async function fetchBookEngagementStats(): Promise<Record<string, BookEngagementStat>> {
   const { data, error } = await supabase.rpc("book_engagement_stats");
   if (error) return {};
-  return Object.fromEntries((data ?? []).map((stat) => [stat.book_id, {
-    book_id: stat.book_id,
-    readers: Number(stat.readers),
-    finished: Number(stat.finished),
-    comments: Number(stat.comments),
-    average_rating: Number(stat.average_rating),
-    rating_count: Number(stat.rating_count),
-    review_count: Number(stat.review_count),
-    votes: Number(stat.votes),
-    challenge_comments: Number(stat.challenge_comments),
-    challenge_completions: Number(stat.challenge_completions),
-    challenge_unique_readers: Number(stat.challenge_unique_readers),
-    engagement_score: Number(stat.engagement_score),
-  }]));
+  return Object.fromEntries((data ?? []).map((row) => normalizeBookEngagementStat(row as unknown as Record<string, unknown>))
+    .filter((stat): stat is BookEngagementStat => stat !== null)
+    .map((stat) => [stat.book_id, stat]));
 }
 
 export function rankChallengeBooks<T extends { id: string; title: string }>(
@@ -56,10 +75,10 @@ export function rankChallengeBooks<T extends { id: string; title: string }>(
         || (right?.challenge_unique_readers ?? 0) - (left?.challenge_unique_readers ?? 0)
         || a.title.localeCompare(b.title);
     })
-    .slice(0, limit);
+    .slice(0, safeLimit(limit, 10));
 }
 
-export function rankChallengeAuthors<T extends { author_name: string; author_user_id?: string | null }>(
+export function rankChallengeAuthors<T extends { author_name: string; author_user_id?: string | null; id: string }>(
   books: T[],
   stats: Record<string, BookEngagementStat>,
 ) {
@@ -83,12 +102,12 @@ export function rankChallengeAuthors<T extends { author_name: string; author_use
       reviews: 0,
       votes: 0,
     };
-    const stat = stats[(book as T & { id: string }).id];
+    const stat = stats[book.id];
     author.books += 1;
-    author.engagement += stat?.engagement_score ?? 0;
-    author.comments += stat?.challenge_comments ?? 0;
-    author.reviews += stat?.review_count ?? 0;
-    author.votes += stat?.votes ?? 0;
+    author.engagement += nonNegativeCount(stat?.engagement_score);
+    author.comments += nonNegativeCount(stat?.challenge_comments);
+    author.reviews += nonNegativeCount(stat?.review_count);
+    author.votes += nonNegativeCount(stat?.votes);
     authors.set(key, author);
   }
   return [...authors.values()]
@@ -99,7 +118,7 @@ export function rankChallengeAuthors<T extends { author_name: string; author_use
 /** Weekly ranking: most activity in the last 7 days, then readers, then title. */
 export function rankTopBooks<T extends { id: string; title: string }>(books: T[], stats: Record<string, BookStat>, n = 5): T[] {
   const s = (id: string) => stats[id] ?? { week_activity: 0, readers: 0 };
-  return [...books].sort((a, b) => s(b.id).week_activity - s(a.id).week_activity || s(b.id).readers - s(a.id).readers || a.title.localeCompare(b.title)).slice(0, n);
+  return [...books].sort((a, b) => s(b.id).week_activity - s(a.id).week_activity || s(b.id).readers - s(a.id).readers || a.title.localeCompare(b.title)).slice(0, safeLimit(n, 5));
 }
 
 export const completionRate = (s?: BookStat) => (s && s.readers ? Math.round((s.finished / s.readers) * 100) : 0);
