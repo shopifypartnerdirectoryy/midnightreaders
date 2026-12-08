@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { coverSrc } from "@/lib/covers";
-import { fetchBookEngagementStats, isSpoiler, type BookEngagementStat } from "@/lib/book-stats";
+import { fetchBookEngagementStats, isSpoiler, resolveBookEngagementStat, type BookEngagementStat } from "@/lib/book-stats";
 import { AmbientPlayer } from "@/components/ambient-player";
 import { BookReadingRoom } from "@/components/book-reading-room";
 import type { Tables } from "@/integrations/supabase/types";
@@ -29,6 +29,7 @@ function BookPage() {
   const { user } = useAuth();
   const [book, setBook] = useState<Tables<"books"> | null | undefined>();
   const [stat, setStat] = useState<BookEngagementStat>();
+  const [statStatus, setStatStatus] = useState<"loading" | "available" | "unavailable">("loading");
   const [chapter, setChapter] = useState(0);
   const [comments, setComments] = useState<Tables<"book_comments">[]>([]);
   const [reviews, setReviews] = useState<Tables<"book_reviews">[]>([]);
@@ -62,9 +63,26 @@ function BookPage() {
     if (ownReview) { setReviewRating(ownReview.rating); setReviewBody(ownReview.body); }
   }
   useEffect(() => {
-    supabase.from("books").select("*").eq("id", id).maybeSingle().then(({ data }) => setBook(data));
-    fetchBookEngagementStats().then((s) => setStat(s[id]));
+    let active = true;
+    supabase.from("books").select("*").eq("id", id).maybeSingle().then(({ data }) => {
+      if (active) setBook(data);
+    });
+    setStat(undefined);
+    setStatStatus("loading");
+    fetchBookEngagementStats().then((stats) => {
+      if (!active) return;
+      const result = resolveBookEngagementStat(stats, id);
+      if (result.status === "unavailable") {
+        setStatStatus("unavailable");
+        return;
+      }
+      setStat(result.stat);
+      setStatStatus("available");
+    }).catch(() => {
+      if (active) setStatStatus("unavailable");
+    });
     void loadReviews();
+    return () => { active = false; };
   }, [id]);
   useEffect(() => {
     if (!user) { setIsMember(false); setHelpfulByMe(new Set()); return; }
@@ -152,9 +170,17 @@ function BookPage() {
           <BookReadingRoom bookId={id} />
           <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
             <span className="chip">★ {ratingTotal ? averageRating.toFixed(1) : "—"} · {ratingTotal} ratings</span>
-            <span className="chip">{stat?.readers ?? 0} readers</span>
-            <span className="chip">{stat?.comments ?? 0} chapter comments</span>
-            <span className="chip">{stat?.readers ? Math.round((stat.finished / stat.readers) * 100) : 0}% completed</span>
+            {statStatus === "available" && stat ? (
+              <>
+                <span className="chip">{stat.readers} readers</span>
+                <span className="chip">{stat.comments} chapter comments</span>
+                <span className="chip">{stat.readers ? Math.round((stat.finished / stat.readers) * 100) : 0}% completed</span>
+              </>
+            ) : (
+              <span className="chip" role="status">
+                {statStatus === "loading" ? "Loading reader activity…" : "Reader activity unavailable"}
+              </span>
+            )}
           </div>
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
             <div className="glass rounded-2xl p-5">

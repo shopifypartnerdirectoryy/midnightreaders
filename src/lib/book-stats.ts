@@ -16,6 +16,19 @@ export type BookEngagementStat = {
   engagement_score: number;
 };
 
+export type BookEngagementStatResolution =
+  | { status: "available"; stat: BookEngagementStat }
+  | { status: "unavailable" };
+
+/** Distinguish a genuine zero-count database row from a missing/failed aggregate. */
+export function resolveBookEngagementStat(
+  stats: Record<string, BookEngagementStat>,
+  bookId: string,
+): BookEngagementStatResolution {
+  const stat = Object.prototype.hasOwnProperty.call(stats, bookId) ? stats[bookId] : undefined;
+  return stat ? { status: "available", stat } : { status: "unavailable" };
+}
+
 export async function fetchBookStats(): Promise<Record<string, BookStat>> {
   const { data } = await supabase.rpc("book_stats");
   return Object.fromEntries((data ?? []).map((s) => [s.book_id, {

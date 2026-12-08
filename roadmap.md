@@ -16,7 +16,7 @@
 - [x] Add supplied real-author books and covers to Community and featured discovery
 - [x] Community access applications — private real-payment proof or existing ID, admin review, unique member IDs
 - [x] Compare remaining platform work against the uploaded complete-platform brief; record remaining work in the approved plan
-- [ ] Replace simulated book and community activity with genuine records; remove stale external-brand mention
+- [ ] Replace simulated book and community activity with genuine records; remove stale external-brand mention (community headline uses the database member aggregate; book details distinguish loading/unavailable stats from genuine zero counts and submission preview no longer claims 10,000+ members; demo book activity and editorial seeds still need review)
 - [ ] Add member ratings, written reviews, helpful marks, and review reports
 - [ ] Publish authentic Top 10 Books and Top 10 Authors challenge rankings
 - [ ] Complete author profiles and author-controlled submission management
