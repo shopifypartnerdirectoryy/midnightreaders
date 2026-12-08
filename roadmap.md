@@ -19,6 +19,6 @@
 - [ ] Replace simulated book and community activity with genuine records; remove stale external-brand mention
 - [ ] Add member ratings, written reviews, helpful marks, and review reports
 - [ ] Publish authentic Top 10 Books and Top 10 Authors challenge rankings
-- [ ] Complete author profiles and author-controlled submission management
+- [ ] Complete author profiles and author-controlled submission management (author self-service fields and pending submission editing are present; administrator-only spotlight eligibility is now guarded by migration 0016, pending database verification)
 - [ ] Extend membership review details, history, and approval controls
 - [ ] Add manageable BOTM schedules, challenge milestones, and events
