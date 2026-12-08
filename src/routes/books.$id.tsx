@@ -31,7 +31,7 @@ function BookPage() {
   const [stat, setStat] = useState<BookEngagementStat>();
   const [chapter, setChapter] = useState(0);
   const [comments, setComments] = useState<Tables<"book_comments">[]>([]);
-  const [reviews, setReviews] = useState<Tables<"book_reviews">[]>([]);
+  const [reviews, setReviews] = useState<Omit<Tables<"book_reviews">, "user_id">[]>([]);
   const [ownReviewId, setOwnReviewId] = useState<string | null>(null);
   const [helpfulCounts, setHelpfulCounts] = useState<Record<string, number>>({});
   const [helpfulByMe, setHelpfulByMe] = useState<Set<string>>(new Set());

@@ -34,6 +34,16 @@ export function SiteHeader() {
             : <Link to="/auth" className="btn-ink !px-5 !py-2.5">Join the club</Link>}
         </div>
       </header>
+      <nav aria-label="Main" className="glass mx-auto mt-2 flex max-w-6xl gap-4 overflow-x-auto rounded-2xl px-5 py-2.5 text-sm font-medium text-muted-foreground lg:hidden">
+        <Link to="/books" className="shrink-0 hover:text-foreground">Books</Link>
+        <Link to="/community" className="shrink-0 hover:text-foreground">Community</Link>
+        <Link to="/rankings" className="shrink-0 hover:text-foreground">Rankings</Link>
+        <Link to="/programs" className="shrink-0 hover:text-foreground">Programs</Link>
+        <Link to="/awards" className="shrink-0 hover:text-foreground">Awards</Link>
+        <Link to="/spikes" className="shrink-0 hover:text-foreground">Spikes</Link>
+        <Link to="/search" className="shrink-0 hover:text-foreground">Search</Link>
+        {isAdmin && <Link to="/admin" className="shrink-0 hover:text-foreground">Admin</Link>}
+      </nav>
       <CommunityPulse />
     </div>
   );

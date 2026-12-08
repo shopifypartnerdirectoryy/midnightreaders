@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
+import type { TablesInsert } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "My MRC — Midnight Readers Club" }, { name: "robots", content: "noindex" }] }),
@@ -88,7 +88,7 @@ function Dashboard() {
   }
   async function saveAuthorProfile() {
     const displayName = editName.trim() || name || user.email?.split("@")[0] || "Author";
-    const profile: Tables<"author_profiles">["Insert"] = {
+    const profile: TablesInsert<"author_profiles"> = {
       user_id: user.id,
       display_name: displayName.slice(0, 160),
       biography: authorBio.trim() || null,

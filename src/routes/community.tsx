@@ -94,7 +94,7 @@ function Community() {
     ]).then(([memberResult, discussionResult, voteResult, buddyResult, applicationResult]) => {
       setJoined(Boolean(memberResult.data));
       setMemberId(memberResult.data?.member_id ?? null);
-      setApplicationPending(applicationResult.data?.status === "pending");
+      setApplicationPending(["pending", "payment_verification_pending"].includes(applicationResult.data?.status ?? ""));
       setDiscussions([...(discussionResult.data ?? []), ...editorialDiscussions]);
       setVote(voteResult.data?.choice ?? null);
       setBuddyRequested((buddyResult.data ?? []).map((item) => item.book_title));
