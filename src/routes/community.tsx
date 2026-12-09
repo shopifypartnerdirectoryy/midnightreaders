@@ -68,6 +68,7 @@ function Community() {
   const navigate = useNavigate();
   const [joined, setJoined] = useState(false);
   const [memberId, setMemberId] = useState<string | null>(null);
+  const [memberCount, setMemberCount] = useState<number | null>(null);
   const [applicationPending, setApplicationPending] = useState(false);
   const [category, setCategory] = useState<Category>("All");
   const [discussions, setDiscussions] = useState<Discussion[]>(editorialDiscussions);
@@ -81,7 +82,16 @@ function Community() {
     setPollCounts(Object.fromEntries((data ?? []).map((row) => [row.choice, Number(row.vote_count)])));
   }
 
-  useEffect(() => { void loadPollCounts(); }, []);
+  useEffect(() => {
+    void loadPollCounts();
+    let active = true;
+    supabase.rpc("member_count").then(({ data, error }) => {
+      if (!active) return;
+      const count = typeof data === "number" ? data : Number(data);
+      setMemberCount(!error && Number.isSafeInteger(count) && count >= 0 ? count : null);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -143,7 +153,7 @@ function Community() {
               <div>
                 <div className="mb-4 flex flex-wrap gap-2">
                   <span className="community-chip"><Users /> Public Group</span>
-                  <span className="community-chip"><Circle className="fill-community-mint text-community-mint" /> 10,000+ Members</span>
+                  {memberCount !== null && <span className="community-chip"><Circle className="fill-community-mint text-community-mint" /> {memberCount.toLocaleString()} Members</span>}
                   <span className="community-chip community-chip-gold"><BookOpen /> Active BOTM</span>
                   {memberId && <span className="community-chip community-chip-gold"><ShieldCheck /> {memberId}</span>}
                 </div>
