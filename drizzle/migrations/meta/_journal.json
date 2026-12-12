@@ -2,124 +2,23 @@
   "version": "7",
   "dialect": "postgresql",
   "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1790947459574,
-      "tag": "0000_migration",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1790947471890,
-      "tag": "0001_migration",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1791196055636,
-      "tag": "0002_notifications",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1791272592331,
-      "tag": "0003_create_community_hub",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1791796100501,
-      "tag": "0004_reading_progress_and_threads",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1794568138265,
-      "tag": "0005_scope_community_read_policies",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1794924885704,
-      "tag": "0006_community_access_applications",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1794924899043,
-      "tag": "0007_validate_community_applications",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1794924934661,
-      "tag": "0008_require_review_for_community_joins",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "7",
-      "when": 1794997504072,
-      "tag": "0009_admin_payment_proof_cleanup",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "7",
-      "when": 1795162504467,
-      "tag": "0010_book_reviews_author_profiles_competition",
-      "breakpoints": true
-    },
-    {
-      "idx": 11,
-      "version": "7",
-      "when": 1795244543797,
-      "tag": "0011_community_poll_counts",
-      "breakpoints": true
-    },
-    {
-      "idx": 12,
-      "version": "7",
-      "when": 1796423298670,
-      "tag": "0012_membership_settings_review_privacy",
-      "breakpoints": true
-    },
-    {
-      "idx": 13,
-      "version": "7",
-      "when": 1796658892958,
-      "tag": "0013_author_pending_submission_edits",
-      "breakpoints": true
-    },
-    {
-      "idx": 14,
-      "version": "7",
-      "when": 1796658946911,
-      "tag": "0014_allow_review_of_updated_access_requests",
-      "breakpoints": true
-    },
-    {
-      "idx": 15,
-      "version": "7",
-      "when": 1796658966037,
-      "tag": "0015_link_published_books_to_submissions",
-      "breakpoints": true
-    },
-    {
-      "idx": 16,
-      "version": "7",
-      "when": 1797002400000,
-      "tag": "0016_community_botm_schedules",
-      "breakpoints": true
-    }
+    {"idx":0,"version":"7","when":1790947459574,"tag":"0000_migration","breakpoints":true},
+    {"idx":1,"version":"7","when":1790947471890,"tag":"0001_migration","breakpoints":true},
+    {"idx":2,"version":"7","when":1791196055636,"tag":"0002_notifications","breakpoints":true},
+    {"idx":3,"version":"7","when":1791272592331,"tag":"0003_create_community_hub","breakpoints":true},
+    {"idx":4,"version":"7","when":1791796100501,"tag":"0004_reading_progress_and_threads","breakpoints":true},
+    {"idx":5,"version":"7","when":1794568138265,"tag":"0005_scope_community_read_policies","breakpoints":true},
+    {"idx":6,"version":"7","when":1794924885704,"tag":"0006_community_access_applications","breakpoints":true},
+    {"idx":7,"version":"7","when":1794924899043,"tag":"0007_validate_community_applications","breakpoints":true},
+    {"idx":8,"version":"7","when":1794924934661,"tag":"0008_require_review_for_community_joins","breakpoints":true},
+    {"idx":9,"version":"7","when":1794997504072,"tag":"0009_admin_payment_proof_cleanup","breakpoints":true},
+    {"idx":10,"version":"7","when":1795162504467,"tag":"0010_book_reviews_author_profiles_competition","breakpoints":true},
+    {"idx":11,"version":"7","when":1795244543797,"tag":"0011_community_poll_counts","breakpoints":true},
+    {"idx":12,"version":"7","when":1796423298670,"tag":"0012_membership_settings_review_privacy","breakpoints":true},
+    {"idx":13,"version":"7","when":1796658892958,"tag":"0013_author_pending_submission_edits","breakpoints":true},
+    {"idx":14,"version":"7","when":1796658946911,"tag":"0014_allow_review_of_updated_access_requests","breakpoints":true},
+    {"idx":15,"version":"7","when":1796658966037,"tag":"0015_link_published_books_to_submissions","breakpoints":true},
+    {"idx":16,"version":"7","when":1797002400000,"tag":"0016_community_botm_schedules","breakpoints":true},
+    {"idx":17,"version":"7","when":1797006000000,"tag":"0017_prevent_overlapping_published_botm","breakpoints":true}
   ]
 }
