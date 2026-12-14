@@ -22,3 +22,4 @@
 - [x] Complete author profiles and author-controlled submission management
 - [x] Extend membership review details, history, and approval controls
 - [ ] Add manageable BOTM schedules, challenge milestones, events, certificates and newsletter — not yet built
+- [x] Community hero member total reads the validated `member_count()` aggregate; invalid or unavailable results are omitted rather than replaced with a promotional estimate.
