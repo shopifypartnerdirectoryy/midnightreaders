@@ -4,7 +4,6 @@ import {
   Check,
   BookOpen,
   ChevronRight,
-  Circle,
   Flame,
   MessageCircle,
   ShieldCheck,
