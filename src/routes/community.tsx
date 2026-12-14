@@ -303,7 +303,28 @@ function CommunitySidebar() {
 
 function BotmAndPolls({ pollCounts }: { pollCounts: Record<string, number> }) {
   const totalVotes = Object.values(pollCounts).reduce((total, count) => total + count, 0);
-  return <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"><BotmScheduleNotice /><section id="next-poll" className="community-panel p-6 sm:p-8"><p className="community-kicker"><Star /> Archived November shortlist</p><h2 className="mt-4 font-serif text-3xl font-semibold">November poll results</h2><p className="mt-2 text-sm text-community-muted">Voting closed December 1, 2026 · {totalVotes} votes recorded</p><div className="mt-6 grid gap-3">{pollOptions.map((option) => { const count = pollCounts[option] ?? 0; const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0; return <Button key={option} disabled variant="outline" className="h-auto justify-between border-community-border bg-transparent px-4 py-4 text-left text-community-foreground"><span><span className="block font-serif text-lg">{option}</span><span className="mt-1 block text-xs text-community-muted">{count} votes · {percentage}%</span></span><Circle /></Button>; })}</div></section></div>;
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+      <BotmScheduleNotice />
+      <section id="next-poll" className="community-panel p-6 sm:p-8">
+        <p className="community-kicker"><Star /> Archived November shortlist</p>
+        <h2 className="mt-4 font-serif text-3xl font-semibold">November poll results</h2>
+        <p className="mt-2 text-sm text-community-muted">Voting closed December 1, 2026 · {totalVotes} votes recorded</p>
+        <div className="mt-6 grid gap-3">
+          {pollOptions.map((option) => {
+            const count = pollCounts[option] ?? 0;
+            const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0;
+            return (
+              <div key={option} className="flex items-center justify-between gap-4 border border-community-border bg-community-soft px-4 py-4">
+                <span className="font-serif text-lg">{option}</span>
+                <span className="shrink-0 text-xs text-community-muted">{count} votes · {percentage}%</span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
 }
 
 function MembersDirectory() {
