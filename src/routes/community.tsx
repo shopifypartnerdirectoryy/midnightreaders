@@ -66,7 +66,6 @@ function Community() {
   const [applicationPending, setApplicationPending] = useState(false);
   const [category, setCategory] = useState<Category>("All");
   const [discussions, setDiscussions] = useState<Discussion[]>(editorialDiscussions);
-  const [vote, setVote] = useState<string | null>(null);
   const [pollCounts, setPollCounts] = useState<Record<string, number>>({});
   const [buddyRequested, setBuddyRequested] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
@@ -83,15 +82,13 @@ function Community() {
     void Promise.all([
       supabase.from("community_members").select("user_id,member_id").eq("user_id", user.id).maybeSingle(),
       supabase.from("community_discussions").select("id,author_name,body,category,created_at,title").order("created_at", { ascending: false }).limit(12),
-      supabase.from("community_poll_votes").select("choice").eq("user_id", user.id).eq("poll_key", "november-2026").maybeSingle(),
       supabase.from("community_buddy_requests").select("book_title").eq("user_id", user.id),
       supabase.from("community_applications").select("status").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    ]).then(([memberResult, discussionResult, voteResult, buddyResult, applicationResult]) => {
+    ]).then(([memberResult, discussionResult, buddyResult, applicationResult]) => {
       setJoined(Boolean(memberResult.data));
       setMemberId(memberResult.data?.member_id ?? null);
       setApplicationPending(["pending", "payment_verification_pending"].includes(applicationResult.data?.status ?? ""));
       setDiscussions([...(discussionResult.data ?? []), ...editorialDiscussions]);
-      setVote(voteResult.data?.choice ?? null);
       setBuddyRequested((buddyResult.data ?? []).map((item) => item.book_title));
     });
   }, [user]);
@@ -109,14 +106,6 @@ function Community() {
     navigate({ to: "/community/join" });
   }
 
-  async function castVote(choice: string) {
-    if (!user || !joined) { setNotice("Join the group to vote in community polls."); return; }
-    const { error } = await supabase.from("community_poll_votes").upsert(
-      { user_id: user.id, poll_key: "november-2026", choice },
-      { onConflict: "user_id,poll_key" },
-    );
-    if (!error) { setVote(choice); setNotice("Your November vote is in."); void loadPollCounts(); }
-  }
 
   async function requestBuddy(book: string) {
     if (!user || !joined) { setNotice("Join the group to request a buddy read."); return; }
@@ -183,7 +172,7 @@ function Community() {
           </TabsContent>
 
           <TabsContent value="discussions" className="mt-8"><DiscussionFeed category={category} setCategory={setCategory} discussions={visibleDiscussions} joined={joined} onCreated={(discussion) => setDiscussions((items) => [discussion, ...items])} expanded /></TabsContent>
-          <TabsContent value="botm-and-polls" className="mt-8"><BotmAndPolls vote={vote} onVote={castVote} pollCounts={pollCounts} /></TabsContent>
+          <TabsContent value="botm-and-polls" className="mt-8"><BotmAndPolls pollCounts={pollCounts} /></TabsContent>
           <TabsContent value="buddy-reads" className="mt-8"><BuddyMatchmaker requests={buddyRequested} joined={joined} onRequest={requestBuddy} expanded /></TabsContent>
           <TabsContent value="members" className="mt-8"><MembersDirectory /></TabsContent>
         </Tabs>
@@ -311,9 +300,9 @@ function CommunitySidebar() {
   </aside>;
 }
 
-function BotmAndPolls({ vote, onVote, pollCounts }: { vote: string | null; onVote: (choice: string) => void; pollCounts: Record<string, number> }) {
+function BotmAndPolls({ pollCounts }: { pollCounts: Record<string, number> }) {
   const totalVotes = Object.values(pollCounts).reduce((total, count) => total + count, 0);
-  return <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"><BotmScheduleNotice /><section id="next-poll" className="community-panel p-6 sm:p-8"><p className="community-kicker"><Star /> Archived November shortlist</p><h2 className="mt-4 font-serif text-3xl font-semibold">November poll results</h2><p className="mt-2 text-sm text-community-muted">Voting closed December 1, 2026 · {totalVotes} votes recorded</p><div className="mt-6 grid gap-3">{pollOptions.map((option) => { const count = pollCounts[option] ?? 0; const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0; return <Button key={option} disabled variant="outline" className={`h-auto justify-between border-community-border px-4 py-4 text-left text-community-foreground hover:bg-community-soft hover:text-community-foreground ${vote === option ? "bg-community-soft ring-1 ring-community-gold" : "bg-transparent"}`}><span><span className="block font-serif text-lg">{option}</span><span className="mt-1 block text-xs text-community-muted">{count} votes · {percentage}%</span></span>{vote === option ? <Check className="text-community-gold" /> : <Circle />}</Button>; })}</div></section></div>;
+  return <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"><BotmScheduleNotice /><section id="next-poll" className="community-panel p-6 sm:p-8"><p className="community-kicker"><Star /> Archived November shortlist</p><h2 className="mt-4 font-serif text-3xl font-semibold">November poll results</h2><p className="mt-2 text-sm text-community-muted">Voting closed December 1, 2026 · {totalVotes} votes recorded</p><div className="mt-6 grid gap-3">{pollOptions.map((option) => { const count = pollCounts[option] ?? 0; const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0; return <Button key={option} disabled variant="outline" className="h-auto justify-between border-community-border bg-transparent px-4 py-4 text-left text-community-foreground"><span><span className="block font-serif text-lg">{option}</span><span className="mt-1 block text-xs text-community-muted">{count} votes · {percentage}%</span></span><Circle /></Button>; })}</div></section></div>;
 }
 
 function MembersDirectory() {
