@@ -3,13 +3,14 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Tables } from "@/integrations/supabase/types";
+import { AdminBotmSchedules } from "@/components/admin-botm-schedules";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Admin — Midnight Readers Club" }, { name: "robots", content: "noindex" }] }),
   component: Admin,
 });
 
-const tabs = ["Overview", "Access requests", "Membership settings", "Submissions", "Books", "Spikes", "Awards", "Inquiries", "Announcements"] as const;
+const tabs = ["Overview", "Access requests", "Membership settings", "BOTM schedules", "Submissions", "Books", "Spikes", "Awards", "Inquiries", "Announcements"] as const;
 
 function Admin() {
   const { user, isAdmin, ready } = useAuth();
@@ -224,6 +225,7 @@ function Admin() {
           {settingsMessage && <p role="status" className="mt-3 text-sm text-muted-foreground">{settingsMessage}</p>}
           {settings && <p className="mt-3 text-xs text-muted-foreground">Last updated {new Date(settings.updated_at).toLocaleString()}</p>}
         </form>}
+        {tab === "BOTM schedules" && <AdminBotmSchedules />}
         {tab === "Submissions" && (
           <div className="grid gap-3">
             {subs.map((s) => (
