@@ -26,7 +26,7 @@ export function CommunityBotmSchedule() {
         .select("id,title,description,book_id,starts_at,ends_at")
         .eq("status", "published")
         .order("starts_at", { ascending: false })
-        .limit(12);
+        .limit(50);
       if (!active) return;
       if (scheduleError) {
         setUnavailable(true);
@@ -56,12 +56,14 @@ export function CommunityBotmSchedule() {
   }, []);
 
   const bookById = useMemo(() => new Map(books.map((book) => [book.id, book])), [books]);
-  const now = new Date();
-  const grouped = useMemo(() => ({
+  const grouped = useMemo(() => {
+    const now = new Date();
+    return ({
     current: schedules.filter((item) => getBotmSchedulePhase(item.starts_at, item.ends_at, now) === "current"),
     upcoming: schedules.filter((item) => getBotmSchedulePhase(item.starts_at, item.ends_at, now) === "upcoming"),
     past: schedules.filter((item) => getBotmSchedulePhase(item.starts_at, item.ends_at, now) === "past"),
-  }), [schedules]);
+  });
+  }, [schedules]);
 
   return (
     <section className="community-panel p-6 sm:p-8" aria-labelledby="community-botm-heading">
