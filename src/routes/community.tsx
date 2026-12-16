@@ -1,21 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  ArrowRight,
   BookOpen,
   Check,
   ChevronRight,
-  Circle,
-  Crown,
   Flame,
   MessageCircle,
   ShieldCheck,
   Sparkles,
-  Star,
   Users,
 } from "lucide-react";
 import communityBanner from "@/assets/community-banner.jpg";
-import cover1 from "@/assets/cover-1.jpg";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -30,12 +25,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Tables } from "@/integrations/supabase/types";
 import { CommunityBookshelf } from "@/components/community-bookshelf";
+import { CommunityBotmSchedule } from "@/components/community-botm-schedule";
 
 export const Route = createFileRoute("/community")({
   head: () => ({
     meta: [
       { title: "Community — Midnight Readers Club" },
-      { name: "description", content: "Join The Midnight Readers for book-of-the-month discussions, polls, buddy reads, challenges and thoughtful literary conversation." },
+      { name: "description", content: "Join The Midnight Readers for published book-of-the-month schedules, buddy reads, challenges and thoughtful literary conversation." },
       { property: "og:title", content: "The Midnight Readers Community Hub" },
       { property: "og:description", content: "Read together after dark: book-of-the-month discussions, buddy reads and community challenges." },
       { property: "og:type", content: "website" },
@@ -50,7 +46,6 @@ type Discussion = Pick<Tables<"community_discussions">, "id" | "author_name" | "
 
 const editorialDiscussions: Discussion[] = [
   { id: "mrc-welcome", author_name: "MRC Editorial", category: "Announcements", title: "Welcome to the reading room", body: "Introduce yourself, share what you are reading, and settle in for thoughtful conversations.", created_at: "2026-10-05T08:00:00.000Z" },
-  { id: "mrc-botm", author_name: "MRC Book Team", category: "BOTM", title: "The Lantern Hour — chapters 1–6", body: "What do you make of the winter-house setting? Spoilers are welcome inside the thread, but please keep titles spoiler-free.", created_at: "2026-10-04T19:30:00.000Z" },
   { id: "mrc-buddy", author_name: "MRC Community Team", category: "Buddy Reads", title: "Find a reading partner", body: "Share your pace and time zone when you post a buddy-read request.", created_at: "2026-10-03T21:15:00.000Z" },
 ];
 
@@ -60,7 +55,6 @@ const moderators = [
   { name: "Community Desk", role: "Member support", initials: "CD" },
 ];
 
-const pollOptions = ["The Memory Police", "Small Things Like These", "The Vanishing Half"];
 const rules = ["Be thoughtful and generous in discussion.", "Mark spoilers clearly and keep them out of titles.", "No unsolicited promotion or repetitive posting.", "Respect privacy; do not repost member conversations."];
 
 function Community() {
@@ -71,32 +65,21 @@ function Community() {
   const [applicationPending, setApplicationPending] = useState(false);
   const [category, setCategory] = useState<Category>("All");
   const [discussions, setDiscussions] = useState<Discussion[]>(editorialDiscussions);
-  const [vote, setVote] = useState<string | null>(null);
-  const [pollCounts, setPollCounts] = useState<Record<string, number>>({});
   const [buddyRequested, setBuddyRequested] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
-
-  async function loadPollCounts() {
-    const { data } = await supabase.rpc("community_poll_counts", { _poll_key: "november-2026" });
-    setPollCounts(Object.fromEntries((data ?? []).map((row) => [row.choice, Number(row.vote_count)])));
-  }
-
-  useEffect(() => { void loadPollCounts(); }, []);
 
   useEffect(() => {
     if (!user) return;
     void Promise.all([
       supabase.from("community_members").select("user_id,member_id").eq("user_id", user.id).maybeSingle(),
       supabase.from("community_discussions").select("id,author_name,body,category,created_at,title").order("created_at", { ascending: false }).limit(12),
-      supabase.from("community_poll_votes").select("choice").eq("user_id", user.id).eq("poll_key", "november-2026").maybeSingle(),
       supabase.from("community_buddy_requests").select("book_title").eq("user_id", user.id),
       supabase.from("community_applications").select("status").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-    ]).then(([memberResult, discussionResult, voteResult, buddyResult, applicationResult]) => {
+    ]).then(([memberResult, discussionResult, buddyResult, applicationResult]) => {
       setJoined(Boolean(memberResult.data));
       setMemberId(memberResult.data?.member_id ?? null);
       setApplicationPending(["pending", "payment_verification_pending"].includes(applicationResult.data?.status ?? ""));
       setDiscussions([...(discussionResult.data ?? []), ...editorialDiscussions]);
-      setVote(voteResult.data?.choice ?? null);
       setBuddyRequested((buddyResult.data ?? []).map((item) => item.book_title));
     });
   }, [user]);
@@ -112,15 +95,6 @@ function Community() {
       return;
     }
     navigate({ to: "/community/join" });
-  }
-
-  async function castVote(choice: string) {
-    if (!user || !joined) { setNotice("Join the group to vote in community polls."); return; }
-    const { error } = await supabase.from("community_poll_votes").upsert(
-      { user_id: user.id, poll_key: "november-2026", choice },
-      { onConflict: "user_id,poll_key" },
-    );
-    if (!error) { setVote(choice); setNotice("Your November vote is in."); void loadPollCounts(); }
   }
 
   async function requestBuddy(book: string) {
@@ -143,8 +117,7 @@ function Community() {
               <div>
                 <div className="mb-4 flex flex-wrap gap-2">
                   <span className="community-chip"><Users /> Public Group</span>
-                  <span className="community-chip"><Circle className="fill-community-mint text-community-mint" /> 10,000+ Members</span>
-                  <span className="community-chip community-chip-gold"><BookOpen /> Active BOTM</span>
+                  <span className="community-chip community-chip-gold"><BookOpen /> BOTM schedules</span>
                   {memberId && <span className="community-chip community-chip-gold"><ShieldCheck /> {memberId}</span>}
                 </div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-community-gold">Midnight Readers Club Community</p>
@@ -171,7 +144,7 @@ function Community() {
 
         <Tabs defaultValue="overview" className="mt-6">
           <TabsList aria-label="Community sections" className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-community-border bg-transparent p-0">
-            {["Overview", "Discussions", "BOTM & Polls", "Buddy Reads", "Members"].map((tab) => (
+            {["Overview", "Discussions", "BOTM schedules", "Buddy Reads", "Members"].map((tab) => (
               <TabsTrigger key={tab} value={tab.toLowerCase().replaceAll(" ", "-").replace("&", "and")} className="rounded-none border-b-2 border-transparent px-4 py-4 text-community-muted data-[state=active]:border-community-gold data-[state=active]:bg-transparent data-[state=active]:text-community-foreground data-[state=active]:shadow-none">{tab}</TabsTrigger>
             ))}
           </TabsList>
@@ -179,7 +152,7 @@ function Community() {
           <TabsContent value="overview" className="mt-8">
             <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(17rem,3fr)]">
               <div className="min-w-0 space-y-6">
-                <BotmSpotlight onVote={() => setNotice("Open BOTM & Polls to choose the next read.")} />
+                <CommunityBotmSchedule />
                 <CommunityBookshelf community />
                 <DiscussionFeed category={category} setCategory={setCategory} discussions={visibleDiscussions} joined={joined} onCreated={(discussion) => setDiscussions((items) => [discussion, ...items])} />
                 <BuddyMatchmaker requests={buddyRequested} joined={joined} onRequest={requestBuddy} />
@@ -189,7 +162,7 @@ function Community() {
           </TabsContent>
 
           <TabsContent value="discussions" className="mt-8"><DiscussionFeed category={category} setCategory={setCategory} discussions={visibleDiscussions} joined={joined} onCreated={(discussion) => setDiscussions((items) => [discussion, ...items])} expanded /></TabsContent>
-          <TabsContent value="botm-and-polls" className="mt-8"><BotmAndPolls vote={vote} onVote={castVote} pollCounts={pollCounts} /></TabsContent>
+          <TabsContent value="botm-schedules" className="mt-8"><CommunityBotmSchedule /></TabsContent>
           <TabsContent value="buddy-reads" className="mt-8"><BuddyMatchmaker requests={buddyRequested} joined={joined} onRequest={requestBuddy} expanded /></TabsContent>
           <TabsContent value="members" className="mt-8"><MembersDirectory /></TabsContent>
         </Tabs>
@@ -200,27 +173,6 @@ function Community() {
 
 function SectionHeading({ eyebrow, title, action }: { eyebrow: string; title: string; action?: React.ReactNode }) {
   return <div className="flex items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-community-gold">{eyebrow}</p><h2 className="mt-1 font-serif text-2xl font-semibold sm:text-3xl">{title}</h2></div>{action}</div>;
-}
-
-function BotmSpotlight({ onVote }: { onVote: () => void }) {
-  return (
-    <article className="community-panel overflow-hidden">
-      <div className="grid sm:grid-cols-[11rem_1fr]">
-        <img src={cover1} alt="The Lantern Hour book cover" width={704} height={944} className="h-full max-h-[22rem] w-full object-cover" />
-        <div className="p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3"><span className="community-kicker"><Crown /> MRC Book of the Month</span><span className="text-xs text-community-muted">Reading room selection</span></div>
-          <h2 className="mt-5 font-serif text-3xl font-semibold">The Lantern Hour</h2>
-          <p className="mt-1 text-sm text-community-muted">Elise Carter · Literary Fiction</p>
-          <p className="mt-4 max-w-2xl leading-relaxed text-community-muted">A quiet novel about memory, set across one long winter night. The discussion guide follows the moments its characters choose silence.</p>
-          <p className="mt-6 text-sm font-semibold text-community-gold">Discussion guide: chapters 7–12</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button className="bg-community-purple text-community-foreground hover:bg-community-purple/85"><MessageCircle /> Join discussion</Button>
-            <Button onClick={onVote} variant="outline" className="border-community-border bg-transparent text-community-foreground hover:bg-community-soft hover:text-community-foreground">Vote next read <ArrowRight /></Button>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
 }
 
 function DiscussionFeed({ category, setCategory, discussions, joined, onCreated, expanded = false }: { category: Category; setCategory: (category: Category) => void; discussions: Discussion[]; joined: boolean; onCreated: (discussion: Discussion) => void; expanded?: boolean }) {
@@ -326,11 +278,6 @@ function CommunitySidebar() {
     <section className="community-panel p-5"><div className="flex items-center gap-2 text-community-purple-bright"><Flame className="size-4" /><h2 className="text-sm font-semibold uppercase tracking-[0.14em]">Spikes & Challenges</h2></div><Link to="/spikes" className="mt-4 block border-l-2 border-community-purple pl-3"><p className="font-semibold">Midnight Spikes</p><p className="mt-1 text-xs text-community-muted">Reading prompts and literary drops</p></Link><Link to="/programs/$slug" params={{ slug: "reading-challenge" }} className="mt-4 block border-l-2 border-community-gold pl-3"><p className="font-semibold">2026 Reading Challenge</p><p className="mt-1 text-xs text-community-muted">Set your goal and track your year</p></Link></section>
     <section className="community-panel p-5"><h2 className="font-serif text-xl font-semibold">Community team</h2><div className="mt-4 space-y-3">{moderators.map((mod) => <div key={mod.name} className="flex items-center gap-3"><div className="grid size-9 place-items-center rounded-full bg-community-soft text-xs font-semibold">{mod.initials}</div><div><p className="text-sm font-medium">{mod.name}</p><p className="text-xs text-community-muted">{mod.role}</p></div></div>)}</div></section>
   </aside>;
-}
-
-function BotmAndPolls({ vote, onVote, pollCounts }: { vote: string | null; onVote: (choice: string) => void; pollCounts: Record<string, number> }) {
-  const totalVotes = Object.values(pollCounts).reduce((total, count) => total + count, 0);
-  return <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"><BotmSpotlight onVote={() => document.getElementById("next-poll")?.scrollIntoView({ behavior: "smooth" })} /><section id="next-poll" className="community-panel p-6 sm:p-8"><p className="community-kicker"><Star /> November shortlist</p><h2 className="mt-4 font-serif text-3xl font-semibold">Choose our next read</h2><p className="mt-2 text-sm text-community-muted">One vote per member · {totalVotes} votes cast</p><div className="mt-6 grid gap-3">{pollOptions.map((option) => { const count = pollCounts[option] ?? 0; const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0; return <Button key={option} onClick={() => onVote(option)} variant="outline" className={`h-auto justify-between border-community-border px-4 py-4 text-left text-community-foreground hover:bg-community-soft hover:text-community-foreground ${vote === option ? "bg-community-soft ring-1 ring-community-gold" : "bg-transparent"}`}><span><span className="block font-serif text-lg">{option}</span><span className="mt-1 block text-xs text-community-muted">{count} votes · {percentage}%</span></span>{vote === option ? <Check className="text-community-gold" /> : <Circle />}</Button>; })}</div></section></div>;
 }
 
 function MembersDirectory() {
