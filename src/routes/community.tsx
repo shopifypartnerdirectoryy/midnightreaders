@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  ArrowRight,
   BookOpen,
   Check,
   ChevronRight,
@@ -32,7 +31,7 @@ export const Route = createFileRoute("/community")({
   head: () => ({
     meta: [
       { title: "Community — Midnight Readers Club" },
-      { name: "description", content: "Join The Midnight Readers for book-of-the-month discussions, polls, buddy reads, challenges and thoughtful literary conversation." },
+      { name: "description", content: "Join The Midnight Readers for published book-of-the-month schedules, buddy reads, challenges and thoughtful literary conversation." },
       { property: "og:title", content: "The Midnight Readers Community Hub" },
       { property: "og:description", content: "Read together after dark: book-of-the-month discussions, buddy reads and community challenges." },
       { property: "og:type", content: "website" },
