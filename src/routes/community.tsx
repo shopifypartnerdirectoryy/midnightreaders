@@ -6,7 +6,6 @@ import {
   Check,
   ChevronRight,
   Circle,
-  Crown,
   Flame,
   MessageCircle,
   ShieldCheck,
@@ -15,7 +14,6 @@ import {
   Users,
 } from "lucide-react";
 import communityBanner from "@/assets/community-banner.jpg";
-import cover1 from "@/assets/cover-1.jpg";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -30,6 +28,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Tables } from "@/integrations/supabase/types";
 import { CommunityBookshelf } from "@/components/community-bookshelf";
+import { CommunityBotmSchedule } from "@/components/community-botm-schedule";
 
 export const Route = createFileRoute("/community")({
   head: () => ({
@@ -144,7 +143,7 @@ function Community() {
                 <div className="mb-4 flex flex-wrap gap-2">
                   <span className="community-chip"><Users /> Public Group</span>
                   <span className="community-chip"><Circle className="fill-community-mint text-community-mint" /> 10,000+ Members</span>
-                  <span className="community-chip community-chip-gold"><BookOpen /> Active BOTM</span>
+                  <span className="community-chip community-chip-gold"><BookOpen /> BOTM schedules</span>
                   {memberId && <span className="community-chip community-chip-gold"><ShieldCheck /> {memberId}</span>}
                 </div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-community-gold">Midnight Readers Club Community</p>
@@ -179,7 +178,7 @@ function Community() {
           <TabsContent value="overview" className="mt-8">
             <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(17rem,3fr)]">
               <div className="min-w-0 space-y-6">
-                <BotmSpotlight onVote={() => setNotice("Open BOTM & Polls to choose the next read.")} />
+                <CommunityBotmSchedule />
                 <CommunityBookshelf community />
                 <DiscussionFeed category={category} setCategory={setCategory} discussions={visibleDiscussions} joined={joined} onCreated={(discussion) => setDiscussions((items) => [discussion, ...items])} />
                 <BuddyMatchmaker requests={buddyRequested} joined={joined} onRequest={requestBuddy} />
@@ -200,27 +199,6 @@ function Community() {
 
 function SectionHeading({ eyebrow, title, action }: { eyebrow: string; title: string; action?: React.ReactNode }) {
   return <div className="flex items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-community-gold">{eyebrow}</p><h2 className="mt-1 font-serif text-2xl font-semibold sm:text-3xl">{title}</h2></div>{action}</div>;
-}
-
-function BotmSpotlight({ onVote }: { onVote: () => void }) {
-  return (
-    <article className="community-panel overflow-hidden">
-      <div className="grid sm:grid-cols-[11rem_1fr]">
-        <img src={cover1} alt="The Lantern Hour book cover" width={704} height={944} className="h-full max-h-[22rem] w-full object-cover" />
-        <div className="p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3"><span className="community-kicker"><Crown /> MRC Book of the Month</span><span className="text-xs text-community-muted">Reading room selection</span></div>
-          <h2 className="mt-5 font-serif text-3xl font-semibold">The Lantern Hour</h2>
-          <p className="mt-1 text-sm text-community-muted">Elise Carter · Literary Fiction</p>
-          <p className="mt-4 max-w-2xl leading-relaxed text-community-muted">A quiet novel about memory, set across one long winter night. The discussion guide follows the moments its characters choose silence.</p>
-          <p className="mt-6 text-sm font-semibold text-community-gold">Discussion guide: chapters 7–12</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button className="bg-community-purple text-community-foreground hover:bg-community-purple/85"><MessageCircle /> Join discussion</Button>
-            <Button onClick={onVote} variant="outline" className="border-community-border bg-transparent text-community-foreground hover:bg-community-soft hover:text-community-foreground">Vote next read <ArrowRight /></Button>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
 }
 
 function DiscussionFeed({ category, setCategory, discussions, joined, onCreated, expanded = false }: { category: Category; setCategory: (category: Category) => void; discussions: Discussion[]; joined: boolean; onCreated: (discussion: Discussion) => void; expanded?: boolean }) {
@@ -330,7 +308,7 @@ function CommunitySidebar() {
 
 function BotmAndPolls({ vote, onVote, pollCounts }: { vote: string | null; onVote: (choice: string) => void; pollCounts: Record<string, number> }) {
   const totalVotes = Object.values(pollCounts).reduce((total, count) => total + count, 0);
-  return <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"><BotmSpotlight onVote={() => document.getElementById("next-poll")?.scrollIntoView({ behavior: "smooth" })} /><section id="next-poll" className="community-panel p-6 sm:p-8"><p className="community-kicker"><Star /> November shortlist</p><h2 className="mt-4 font-serif text-3xl font-semibold">Choose our next read</h2><p className="mt-2 text-sm text-community-muted">One vote per member · {totalVotes} votes cast</p><div className="mt-6 grid gap-3">{pollOptions.map((option) => { const count = pollCounts[option] ?? 0; const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0; return <Button key={option} onClick={() => onVote(option)} variant="outline" className={`h-auto justify-between border-community-border px-4 py-4 text-left text-community-foreground hover:bg-community-soft hover:text-community-foreground ${vote === option ? "bg-community-soft ring-1 ring-community-gold" : "bg-transparent"}`}><span><span className="block font-serif text-lg">{option}</span><span className="mt-1 block text-xs text-community-muted">{count} votes · {percentage}%</span></span>{vote === option ? <Check className="text-community-gold" /> : <Circle />}</Button>; })}</div></section></div>;
+  return <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"><CommunityBotmSchedule /><section id="next-poll" className="community-panel p-6 sm:p-8"><p className="community-kicker"><Star /> November shortlist</p><h2 className="mt-4 font-serif text-3xl font-semibold">Choose our next read</h2><p className="mt-2 text-sm text-community-muted">One vote per member · {totalVotes} votes cast</p><div className="mt-6 grid gap-3">{pollOptions.map((option) => { const count = pollCounts[option] ?? 0; const percentage = totalVotes ? Math.round((count / totalVotes) * 100) : 0; return <Button key={option} onClick={() => onVote(option)} variant="outline" className={`h-auto justify-between border-community-border px-4 py-4 text-left text-community-foreground hover:bg-community-soft hover:text-community-foreground ${vote === option ? "bg-community-soft ring-1 ring-community-gold" : "bg-transparent"}`}><span><span className="block font-serif text-lg">{option}</span><span className="mt-1 block text-xs text-community-muted">{count} votes · {percentage}%</span></span>{vote === option ? <Check className="text-community-gold" /> : <Circle />}</Button>; })}</div></section></div>;
 }
 
 function MembersDirectory() {
