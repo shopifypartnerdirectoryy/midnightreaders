@@ -21,4 +21,4 @@
 - [x] Publish authentic Top 10 Books and Top 10 Authors challenge rankings
 - [x] Complete author profiles and author-controlled submission management
 - [x] Extend membership review details, history, and approval controls
-- [ ] Add manageable BOTM schedules, challenge milestones, events, certificates and newsletter — stacked draft PRs add the schedule schema, published-window exclusion constraint, immutable creator audit, and an admin create/edit/publish/archive interface; public schedule views, migration application and verification, milestones, certificates and newsletter remain
+- [ ] Add manageable BOTM schedules, challenge milestones, events, certificates and newsletter — stacked draft PRs add schedule schema, overlap protection, creator audit, admin create/edit/publish/archive UI, and a public current/upcoming/past schedule view; migrations remain unapplied and require staging verification; milestones, certificates and newsletter remain
