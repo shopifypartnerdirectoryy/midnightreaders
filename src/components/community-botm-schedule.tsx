@@ -9,7 +9,7 @@ type Book = Pick<Tables<"books">, "id" | "title" | "author_name" | "cover_url" |
 
 function dateRange(start: string, end: string) {
   const format = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(value));
-  return `${format(start)} – ${format(end)}`;
+  return format(start) + " – " + format(end);
 }
 
 export function CommunityBotmSchedule() {
@@ -17,6 +17,14 @@ export function CommunityBotmSchedule() {
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+
+  // A reader may leave the Community page open across a schedule boundary.
+  // Refresh phase labels without requiring a reload or another database read.
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(new Date()), 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -56,14 +64,11 @@ export function CommunityBotmSchedule() {
   }, []);
 
   const bookById = useMemo(() => new Map(books.map((book) => [book.id, book])), [books]);
-  const grouped = useMemo(() => {
-    const now = new Date();
-    return ({
+  const grouped = useMemo(() => ({
     current: schedules.filter((item) => getBotmSchedulePhase(item.starts_at, item.ends_at, now) === "current"),
     upcoming: schedules.filter((item) => getBotmSchedulePhase(item.starts_at, item.ends_at, now) === "upcoming"),
     past: schedules.filter((item) => getBotmSchedulePhase(item.starts_at, item.ends_at, now) === "past"),
-  });
-  }, [schedules]);
+  }), [schedules, now]);
 
   return (
     <section className="community-panel p-6 sm:p-8" aria-labelledby="community-botm-heading">
@@ -80,7 +85,7 @@ export function CommunityBotmSchedule() {
                 {grouped[phase].map((schedule) => {
                   const book = schedule.book_id ? bookById.get(schedule.book_id) : undefined;
                   return <article key={schedule.id} className="flex gap-4 border border-community-border bg-community-soft p-4">
-                    {book?.cover_url && <img src={book.cover_url} alt={`${book.title} cover`} loading="lazy" className="h-28 w-20 shrink-0 object-cover" />}
+                    {book?.cover_url && <img src={book.cover_url} alt={book.title + " cover"} loading="lazy" className="h-28 w-20 shrink-0 object-cover" />}
                     <div className="min-w-0">
                       <p className="text-xs font-semibold uppercase tracking-wider text-community-gold">{phase === "current" ? "Current selection" : phase === "upcoming" ? "Upcoming selection" : "Past selection"}</p>
                       <h4 className="mt-1 font-serif text-lg font-semibold">{schedule.title}</h4>
