@@ -21,4 +21,4 @@
 - [x] Publish authentic Top 10 Books and Top 10 Authors challenge rankings
 - [x] Complete author profiles and author-controlled submission management
 - [x] Extend membership review details, history, and approval controls
-- [ ] Add manageable BOTM schedules, challenge milestones, events, certificates and newsletter — not yet built
+- [ ] Add manageable BOTM schedules, challenge milestones, events, certificates and newsletter — consolidated migration sequence proposed in PR #22 (competition vote provenance 0016; BOTM schedule schema 0017; published-window overlap guard 0018; immutable creator audit 0019). Migrations are not applied or database-verified. Admin/public UI, voting lifecycle, milestones, certificates and newsletter remain unfinished.
