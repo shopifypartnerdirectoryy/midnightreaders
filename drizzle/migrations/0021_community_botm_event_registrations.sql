@@ -96,7 +96,8 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  IF NEW.event_id IS DISTINCT FROM OLD.event_id
+  IF NEW.id IS DISTINCT FROM OLD.id
+    OR NEW.event_id IS DISTINCT FROM OLD.event_id
     OR NEW.user_id IS DISTINCT FROM OLD.user_id
     OR NEW.registered_at IS DISTINCT FROM OLD.registered_at THEN
     RAISE EXCEPTION 'BOTM registration identity and creation time are immutable'
