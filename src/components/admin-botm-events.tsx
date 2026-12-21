@@ -88,7 +88,7 @@ export function AdminBotmEvents() {
     setBusy(true);
     const { error } = await supabase.from("community_botm_events" as never)
       .update({ status } as never)
-      .eq("id" as never, item.id);
+      .eq("id" as never, item.id as never);
     setBusy(false);
     if (error) { setMessage(error.message); return; }
     setMessage(status === "published" ? "Event published." : "Event cancelled.");
