@@ -22,12 +22,6 @@ type BotmEvent = {
 
 const eventTypes: BotmEvent["event_type"][] = ["kickoff", "discussion", "check_in", "wrap_up", "other"];
 
-function toLocalInput(value: string) {
-  const date = new Date(value);
-  const offset = date.getTimezoneOffset();
-  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 16);
-}
-
 export function AdminBotmEvents() {
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [events, setEvents] = useState<BotmEvent[]>([]);
