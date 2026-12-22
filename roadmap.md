@@ -22,3 +22,4 @@
 - [x] Complete author profiles and author-controlled submission management
 - [x] Extend membership review details, history, and approval controls
 - [ ] Add manageable BOTM schedules, challenge milestones, events, certificates and newsletter — not yet built
+  - Community now shows an explicit no-published-schedule state instead of a hard-coded active BOTM; the expired November shortlist is read-only. Schedule administration and database-backed public views remain pending.
