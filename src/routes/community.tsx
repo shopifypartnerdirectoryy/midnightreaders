@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  BookOpen,
   Check,
   ChevronRight,
   Flame,
@@ -31,7 +30,7 @@ export const Route = createFileRoute("/community")({
   head: () => ({
     meta: [
       { title: "Community — Midnight Readers Club" },
-      { name: "description", content: "Join The Midnight Readers for book-of-the-month discussions, polls, buddy reads, challenges and thoughtful literary conversation." },
+      { name: "description", content: "Join The Midnight Readers for book-of-the-month events, discussions, buddy reads, challenges and thoughtful literary conversation." },
       { property: "og:title", content: "The Midnight Readers Community Hub" },
       { property: "og:description", content: "Read together after dark: book-of-the-month discussions, buddy reads and community challenges." },
       { property: "og:type", content: "website" },
@@ -162,7 +161,7 @@ function Community() {
           </TabsContent>
 
           <TabsContent value="discussions" className="mt-8"><DiscussionFeed category={category} setCategory={setCategory} discussions={visibleDiscussions} joined={joined} onCreated={(discussion) => setDiscussions((items) => [discussion, ...items])} expanded /></TabsContent>
-          <TabsContent value="botm-and-polls" className="mt-8"><CommunityBotmEvents /></TabsContent>
+          <TabsContent value="botm-events" className="mt-8"><CommunityBotmEvents /></TabsContent>
           <TabsContent value="buddy-reads" className="mt-8"><BuddyMatchmaker requests={buddyRequested} joined={joined} onRequest={requestBuddy} expanded /></TabsContent>
           <TabsContent value="members" className="mt-8"><MembersDirectory /></TabsContent>
         </Tabs>
