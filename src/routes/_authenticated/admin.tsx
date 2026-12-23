@@ -4,13 +4,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Tables } from "@/integrations/supabase/types";
 import { AdminBotmEvents } from "@/components/admin-botm-events";
+import { AdminBotmAttendance } from "@/components/admin-botm-attendance";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Admin — Midnight Readers Club" }, { name: "robots", content: "noindex" }] }),
   component: Admin,
 });
 
-const tabs = ["Overview", "Access requests", "Membership settings", "Submissions", "Books", "Spikes", "Awards", "Inquiries", "Announcements", "BOTM events"] as const;
+const tabs = ["Overview", "Access requests", "Membership settings", "Submissions", "Books", "Spikes", "Awards", "Inquiries", "Announcements", "BOTM events", "BOTM attendance"] as const;
 
 function Admin() {
   const { user, isAdmin, ready } = useAuth();
@@ -250,6 +251,7 @@ function Admin() {
           </div>
         )}
         {tab === "BOTM events" && <AdminBotmEvents />}
+        {tab === "BOTM attendance" && <AdminBotmAttendance />}
         {tab === "Announcements" && (
           <div className="glass max-w-xl rounded-2xl p-5">
             <p className="mb-3 text-sm text-muted-foreground">Sends an in-platform notification to every member. New Spikes notify members automatically.</p>
