@@ -22,3 +22,4 @@
 - [x] Complete author profiles and author-controlled submission management
 - [x] Extend membership review details, history, and approval controls
 - [ ] Add manageable BOTM schedules, challenge milestones, events, certificates and newsletter — not yet built
+- [ ] Ranking integrity follow-up — validate RPC aggregate shape and reject duplicate book IDs before scoring; SQL eligibility/scoring validation and live database verification remain outstanding
