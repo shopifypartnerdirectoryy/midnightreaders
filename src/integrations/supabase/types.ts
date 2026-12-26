@@ -624,6 +624,56 @@ export type Database = {
         }
         Relationships: []
       }
+      community_botm_schedules: {
+        Row: {
+          book_id: string
+          created_at: string
+          created_by: string
+          description: string | null
+          ends_on: string
+          id: string
+          schedule_key: string
+          starts_on: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          book_id: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          ends_on: string
+          id?: string
+          schedule_key: string
+          starts_on: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          book_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          ends_on?: string
+          id?: string
+          schedule_key?: string
+          starts_on?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_botm_schedules_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       community_settings: {
         Row: {
           accepted_payment_methods: string | null
