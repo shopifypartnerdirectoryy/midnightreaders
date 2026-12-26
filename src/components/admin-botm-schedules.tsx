@@ -29,7 +29,6 @@ export function AdminBotmSchedules() {
     }
     setSchedules(scheduleResult.data ?? []);
     setBooks(bookResult.data ?? []);
-    setMessage("");
   }, []);
 
   useEffect(() => { void load(); }, [load]);
@@ -62,10 +61,11 @@ export function AdminBotmSchedules() {
       book_id: bookId, starts_on: startsOn, ends_on: endsOn,
     };
     const result = editing
-      ? await supabase.from("community_botm_schedules").update(values).eq("id", editing).eq("status", "draft")
-      : await supabase.from("community_botm_schedules").insert(values);
+      ? await supabase.from("community_botm_schedules").update(values).eq("id", editing).eq("status", "draft").select("id").maybeSingle()
+      : await supabase.from("community_botm_schedules").insert(values).select("id").single();
     setBusy(false);
     if (result.error) { setMessage(result.error.message); return; }
+    if (!result.data) { setMessage("This draft changed before it could be saved. Refresh and review the current record."); await load(); return; }
     setMessage("BOTM draft saved."); reset(); await load();
   }
 
@@ -77,10 +77,12 @@ export function AdminBotmSchedules() {
     if (status === "published" && !window.confirm("Publish this BOTM schedule? It will become visible to readers.")) return;
     if (status === "cancelled" && !window.confirm("Cancel this BOTM schedule?")) return;
     setBusy(true);
-    const { error } = await supabase.from("community_botm_schedules").update({ status }).eq("id", schedule.id).eq("status", schedule.status);
+    const { data, error } = await supabase.from("community_botm_schedules").update({ status }).eq("id", schedule.id).eq("status", schedule.status).select("id").maybeSingle();
     setBusy(false);
-    setMessage(error ? error.message : `Schedule marked ${status}.`);
-    if (!error) await load();
+    if (error) { setMessage(error.message); return; }
+    if (!data) { setMessage("This schedule changed before the status update. Refresh and review the current record."); await load(); return; }
+    setMessage(`Schedule marked ${status}.`);
+    await load();
   }
 
   return (
