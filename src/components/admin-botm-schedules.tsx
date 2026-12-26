@@ -5,12 +5,6 @@ import type { Tables } from "@/integrations/supabase/types";
 type Schedule = Tables<"community_botm_schedules">;
 type Book = Pick<Tables<"books">, "id" | "title" | "author_name">;
 
-function monthEnd(month: string) {
-  const [year, value] = month.split("-").map(Number);
-  if (!year || !value || value < 1 || value > 12) return "";
-  return new Date(Date.UTC(year, value, 0)).toISOString().slice(0, 10);
-}
-
 export function AdminBotmSchedules() {
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [books, setBooks] = useState<Book[]>([]);
@@ -76,6 +70,10 @@ export function AdminBotmSchedules() {
   }
 
   async function changeStatus(schedule: Schedule, status: "published" | "completed" | "cancelled") {
+    if (status === "completed" && schedule.ends_on >= new Date().toISOString().slice(0, 10)) {
+      setMessage("A BOTM schedule can only be completed after its end date.");
+      return;
+    }
     if (status === "published" && !window.confirm("Publish this BOTM schedule? It will become visible to readers.")) return;
     if (status === "cancelled" && !window.confirm("Cancel this BOTM schedule?")) return;
     setBusy(true);
@@ -106,7 +104,7 @@ export function AdminBotmSchedules() {
           const book = books.find(item => item.id === schedule.book_id);
           return <article key={schedule.id} className="glass rounded-2xl p-4">
             <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{schedule.schedule_key} · {schedule.title}</p><p className="mt-1 text-sm text-muted-foreground">{book ? book.title + " — " + book.author_name : "Catalog book unavailable"}</p><p className="mt-1 text-xs text-muted-foreground">{schedule.starts_on} – {schedule.ends_on}</p><span className="mt-2 inline-block rounded-full border px-2 py-0.5 text-xs capitalize">{schedule.status}</span>{schedule.description && <p className="mt-2 text-sm text-muted-foreground">{schedule.description}</p>}</div>
-              <div className="flex flex-wrap gap-2">{schedule.status === "draft" && <><button disabled={busy} onClick={() => edit(schedule)} className="btn-glass !py-2">Edit</button><button disabled={busy} onClick={() => void changeStatus(schedule, "published")} className="btn-ink !py-2">Publish</button><button disabled={busy} onClick={() => void changeStatus(schedule, "cancelled")} className="btn-glass !py-2">Cancel schedule</button></>}{schedule.status === "published" && <><button disabled={busy} onClick={() => void changeStatus(schedule, "completed")} className="btn-ink !py-2">Complete</button><button disabled={busy} onClick={() => void changeStatus(schedule, "cancelled")} className="btn-glass !py-2">Cancel schedule</button></>}</div>
+              <div className="flex flex-wrap gap-2">{schedule.status === "draft" && <><button disabled={busy} onClick={() => edit(schedule)} className="btn-glass !py-2">Edit</button><button disabled={busy} onClick={() => void changeStatus(schedule, "published")} className="btn-ink !py-2">Publish</button><button disabled={busy} onClick={() => void changeStatus(schedule, "cancelled")} className="btn-glass !py-2">Cancel schedule</button></>}{schedule.status === "published" && <><button disabled={busy || schedule.ends_on >= new Date().toISOString().slice(0, 10)} onClick={() => void changeStatus(schedule, "completed")} className="btn-ink !py-2">Complete</button><button disabled={busy} onClick={() => void changeStatus(schedule, "cancelled")} className="btn-glass !py-2">Cancel schedule</button></>}</div>
             </div>
           </article>;
         })}
