@@ -47,7 +47,6 @@ type Discussion = Pick<Tables<"community_discussions">, "id" | "author_name" | "
 
 const editorialDiscussions: Discussion[] = [
   { id: "mrc-welcome", author_name: "MRC Editorial", category: "Announcements", title: "Welcome to the reading room", body: "Introduce yourself, share what you are reading, and settle in for thoughtful conversations.", created_at: "2026-10-05T08:00:00.000Z" },
-  { id: "mrc-botm", author_name: "MRC Book Team", category: "BOTM", title: "The Lantern Hour — chapters 1–6", body: "What do you make of the winter-house setting? Spoilers are welcome inside the thread, but please keep titles spoiler-free.", created_at: "2026-10-04T19:30:00.000Z" },
   { id: "mrc-buddy", author_name: "MRC Community Team", category: "Buddy Reads", title: "Find a reading partner", body: "Share your pace and time zone when you post a buddy-read request.", created_at: "2026-10-03T21:15:00.000Z" },
 ];
 
