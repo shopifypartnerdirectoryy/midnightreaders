@@ -75,7 +75,8 @@ export function CommunityBotmScheduleCalendar() {
   }, []);
 
   const bookById = new Map(books.map((book) => [book.id, book]));
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
 
   return (
     <section className="community-panel p-6 sm:p-8" aria-labelledby="botm-calendar-heading">
