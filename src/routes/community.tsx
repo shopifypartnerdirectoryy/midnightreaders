@@ -33,7 +33,7 @@ export const Route = createFileRoute("/community")({
   head: () => ({
     meta: [
       { title: "Community — Midnight Readers Club" },
-      { name: "description", content: "Join The Midnight Readers for book-of-the-month discussions, polls, buddy reads, challenges and thoughtful literary conversation." },
+      { name: "description", content: "Join The Midnight Readers for published Book of the Month selections, buddy reads, challenges and thoughtful literary conversation." },
       { property: "og:title", content: "The Midnight Readers Community Hub" },
       { property: "og:description", content: "Read together after dark: book-of-the-month discussions, buddy reads and community challenges." },
       { property: "og:type", content: "website" },
