@@ -58,6 +58,10 @@ AS $$
 DECLARE
   parent_schedule public.community_botm_schedules%ROWTYPE;
 BEGIN
+  IF TG_OP = 'INSERT' AND auth.uid() IS NOT NULL AND NEW.created_by IS DISTINCT FROM auth.uid() THEN
+    RAISE EXCEPTION 'BOTM event creator must match the authenticated administrator';
+  END IF;
+
   IF TG_OP = 'UPDATE' THEN
     IF NEW.created_by IS DISTINCT FROM OLD.created_by
       OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
