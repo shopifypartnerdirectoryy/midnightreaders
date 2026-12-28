@@ -674,6 +674,56 @@ export type Database = {
           }
         ]
       }
+      community_botm_events: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          ends_at: string
+          event_type: string
+          id: string
+          schedule_id: string
+          starts_at: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          ends_at: string
+          event_type?: string
+          id?: string
+          schedule_id: string
+          starts_at: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          ends_at?: string
+          event_type?: string
+          id?: string
+          schedule_id?: string
+          starts_at?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_botm_events_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "community_botm_schedules"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       community_settings: {
         Row: {
           accepted_payment_methods: string | null
