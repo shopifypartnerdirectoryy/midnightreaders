@@ -21,4 +21,4 @@
 - [x] Publish authentic Top 10 Books and Top 10 Authors challenge rankings
 - [x] Complete author profiles and author-controlled submission management
 - [x] Extend membership review details, history, and approval controls
-- [ ] Add manageable BOTM schedules, challenge milestones, events, certificates and newsletter — schedule database/editor/public calendar are proposed in PRs #29–#31; PR #32 adds a persisted event model linked to the canonical schedule with administrator-only writes and published-event visibility. Event registration, attendance, milestones, certificates, newsletter and runtime/database verification remain unfinished.
+- [ ] Add manageable BOTM schedules, challenge milestones, events, certificates and newsletter — schedule database/editor/public calendar are proposed in PRs #29–#31; PR #32 adds the persisted event model and PR #33 adds an administrator event editor against that canonical schema. Event registration, attendance, milestones, certificates, newsletter and runtime/database verification remain unfinished.
