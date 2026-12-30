@@ -724,6 +724,18 @@ export type Database = {
           }
         ]
       }
+      community_botm_event_registrations: {
+        Row: { cancelled_at: string | null; created_at: string; event_id: string; id: string; status: string; updated_at: string; user_id: string }
+        Insert: { cancelled_at?: string | null; created_at?: string; event_id: string; id?: string; status?: string; updated_at?: string; user_id: string }
+        Update: { cancelled_at?: string | null; created_at?: string; event_id?: string; id?: string; status?: string; updated_at?: string; user_id?: string }
+        Relationships: [{
+          foreignKeyName: "community_botm_event_registrations_event_id_fkey"
+          columns: ["event_id"]
+          isOneToOne: false
+          referencedRelation: "community_botm_events"
+          referencedColumns: ["id"]
+        }]
+      }
       community_settings: {
         Row: {
           accepted_payment_methods: string | null
