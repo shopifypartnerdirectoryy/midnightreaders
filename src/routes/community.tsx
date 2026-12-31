@@ -145,7 +145,7 @@ function Community() {
 
         <Tabs defaultValue="overview" className="mt-6">
           <TabsList aria-label="Community sections" className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-community-border bg-transparent p-0">
-            {["Overview", "Discussions", "BOTM Calendar", "Buddy Reads", "Members"].map((tab) => (
+            {["Overview", "Discussions", "BOTM Calendar", "BOTM Events", "Buddy Reads", "Members"].map((tab) => (
               <TabsTrigger key={tab} value={tab.toLowerCase().replaceAll(" ", "-").replace("&", "and")} className="rounded-none border-b-2 border-transparent px-4 py-4 text-community-muted data-[state=active]:border-community-gold data-[state=active]:bg-transparent data-[state=active]:text-community-foreground data-[state=active]:shadow-none">{tab}</TabsTrigger>
             ))}
           </TabsList>
@@ -154,6 +154,7 @@ function Community() {
             <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(17rem,3fr)]">
               <div className="min-w-0 space-y-6">
                 <CommunityBotmScheduleCalendar />
+                <CommunityBotmEvents />
                 <CommunityBookshelf community />
                 <DiscussionFeed category={category} setCategory={setCategory} discussions={visibleDiscussions} joined={joined} onCreated={(discussion) => setDiscussions((items) => [discussion, ...items])} />
                 <BuddyMatchmaker requests={buddyRequested} joined={joined} onRequest={requestBuddy} />
@@ -164,6 +165,7 @@ function Community() {
 
           <TabsContent value="discussions" className="mt-8"><DiscussionFeed category={category} setCategory={setCategory} discussions={visibleDiscussions} joined={joined} onCreated={(discussion) => setDiscussions((items) => [discussion, ...items])} expanded /></TabsContent>
           <TabsContent value="botm-calendar" className="mt-8"><CommunityBotmScheduleCalendar /></TabsContent>
+          <TabsContent value="botm-events" className="mt-8"><CommunityBotmEvents /></TabsContent>
           <TabsContent value="buddy-reads" className="mt-8"><BuddyMatchmaker requests={buddyRequested} joined={joined} onRequest={requestBuddy} expanded /></TabsContent>
           <TabsContent value="members" className="mt-8"><MembersDirectory /></TabsContent>
         </Tabs>
