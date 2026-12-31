@@ -26,6 +26,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Tables } from "@/integrations/supabase/types";
 import { CommunityBookshelf } from "@/components/community-bookshelf";
+import { CommunityBotmEvents } from "@/components/community-botm-events";
 import { CommunityBotmScheduleCalendar } from "@/components/community-botm-schedule-calendar";
 
 export const Route = createFileRoute("/community")({
@@ -118,9 +119,7 @@ function Community() {
               <div>
                 <div className="mb-4 flex flex-wrap gap-2">
                   <span className="community-chip"><Users /> Public Group</span>
-                  <span className="community-chip"><Circle className="fill-community-mint text-community-mint" /> 10,000+ Members</span>
-                  <span className="community-chip community-chip-gold"><BookOpen /> Active BOTM</span>
-                  {memberId && <span className="community-chip community-chip-gold"><ShieldCheck /> {memberId}</span>}
+                                    {memberId && <span className="community-chip community-chip-gold"><ShieldCheck /> {memberId}</span>}
                 </div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-community-gold">Midnight Readers Club Community</p>
                 <h1 className="mt-2 max-w-3xl font-serif text-5xl font-semibold leading-none sm:text-6xl lg:text-7xl">The Midnight Readers</h1>
@@ -146,7 +145,7 @@ function Community() {
 
         <Tabs defaultValue="overview" className="mt-6">
           <TabsList aria-label="Community sections" className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-community-border bg-transparent p-0">
-            {["Overview", "Discussions", "BOTM Calendar", "Buddy Reads", "Members"].map((tab) => (
+            {["Overview", "Discussions", "BOTM Calendar", "BOTM Events", "Buddy Reads", "Members"].map((tab) => (
               <TabsTrigger key={tab} value={tab.toLowerCase().replaceAll(" ", "-").replace("&", "and")} className="rounded-none border-b-2 border-transparent px-4 py-4 text-community-muted data-[state=active]:border-community-gold data-[state=active]:bg-transparent data-[state=active]:text-community-foreground data-[state=active]:shadow-none">{tab}</TabsTrigger>
             ))}
           </TabsList>
@@ -155,6 +154,7 @@ function Community() {
             <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(17rem,3fr)]">
               <div className="min-w-0 space-y-6">
                 <CommunityBotmScheduleCalendar />
+                <CommunityBotmEvents />
                 <CommunityBookshelf community />
                 <DiscussionFeed category={category} setCategory={setCategory} discussions={visibleDiscussions} joined={joined} onCreated={(discussion) => setDiscussions((items) => [discussion, ...items])} />
                 <BuddyMatchmaker requests={buddyRequested} joined={joined} onRequest={requestBuddy} />
@@ -165,6 +165,7 @@ function Community() {
 
           <TabsContent value="discussions" className="mt-8"><DiscussionFeed category={category} setCategory={setCategory} discussions={visibleDiscussions} joined={joined} onCreated={(discussion) => setDiscussions((items) => [discussion, ...items])} expanded /></TabsContent>
           <TabsContent value="botm-calendar" className="mt-8"><CommunityBotmScheduleCalendar /></TabsContent>
+          <TabsContent value="botm-events" className="mt-8"><CommunityBotmEvents /></TabsContent>
           <TabsContent value="buddy-reads" className="mt-8"><BuddyMatchmaker requests={buddyRequested} joined={joined} onRequest={requestBuddy} expanded /></TabsContent>
           <TabsContent value="members" className="mt-8"><MembersDirectory /></TabsContent>
         </Tabs>
