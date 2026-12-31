@@ -26,6 +26,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import type { Tables } from "@/integrations/supabase/types";
 import { CommunityBookshelf } from "@/components/community-bookshelf";
+import { CommunityBotmEvents } from "@/components/community-botm-events";
 import { CommunityBotmScheduleCalendar } from "@/components/community-botm-schedule-calendar";
 
 export const Route = createFileRoute("/community")({
@@ -118,9 +119,7 @@ function Community() {
               <div>
                 <div className="mb-4 flex flex-wrap gap-2">
                   <span className="community-chip"><Users /> Public Group</span>
-                  <span className="community-chip"><Circle className="fill-community-mint text-community-mint" /> 10,000+ Members</span>
-                  <span className="community-chip community-chip-gold"><BookOpen /> Active BOTM</span>
-                  {memberId && <span className="community-chip community-chip-gold"><ShieldCheck /> {memberId}</span>}
+                                    {memberId && <span className="community-chip community-chip-gold"><ShieldCheck /> {memberId}</span>}
                 </div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-community-gold">Midnight Readers Club Community</p>
                 <h1 className="mt-2 max-w-3xl font-serif text-5xl font-semibold leading-none sm:text-6xl lg:text-7xl">The Midnight Readers</h1>
