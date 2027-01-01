@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Tables } from "@/integrations/supabase/types";
 import { AdminBotmSchedules } from "@/components/admin-botm-schedules";
 import { AdminBotmEvents } from "@/components/admin-botm-events";
+import { AdminBotmAttendance } from "@/components/admin-botm-attendance";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Admin — Midnight Readers Club" }, { name: "robots", content: "noindex" }] }),
@@ -228,6 +229,7 @@ function Admin() {
         </form>}
         {tab === "BOTM schedules" && <AdminBotmSchedules />}
         {tab === "BOTM events" && <AdminBotmEvents />}
+        {tab === "BOTM attendance" && <AdminBotmAttendance />}
         {tab === "Submissions" && (
           <div className="grid gap-3">
             {subs.map((s) => (
